@@ -24,7 +24,7 @@ export async function onRequestGet({ env }) {
         <div class="post-date mono">${formatDateDa(p.createdAt)}</div>
         <h2 class="post-title">${escapeHtml(p.title)}</h2>
         <p class="post-excerpt">${escapeHtml(p.excerpt)}</p>
-        <span class="post-more">Læs mere →</span>
+        <span class="action post-more">Læs mere →</span>
       </a>`).join('')
     : '<p class="indsigt-empty">Første indlæg er på vej. Kom tilbage snart.</p>';
 

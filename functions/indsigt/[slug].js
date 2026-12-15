@@ -23,7 +23,7 @@ function notFound() {
     title: 'Indlæg ikke fundet – Tougaard Kommunikation',
     description: 'Dette indlæg findes ikke eller er blevet fjernet.',
     canonical: 'https://tougaardkommunikation.dk/indsigt',
-    bodyHtml: `<h1>Indlæg ikke fundet</h1><p style="margin-top:14px;"><a href="/indsigt">← Tilbage til indsigt</a></p>`,
+    bodyHtml: `<h1>Indlæg ikke fundet</h1><p style="margin-top:14px;"><a class="action" href="/indsigt">← Tilbage til indsigt</a></p>`,
   });
   return new Response(html, { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }
@@ -36,7 +36,7 @@ export async function onRequestGet({ env, params }) {
   const canonical = `https://tougaardkommunikation.dk/indsigt/${post.slug}`;
 
   const bodyHtml = `
-    <a class="post-back" href="/indsigt">← Alle indlæg</a>
+    <a class="action post-back" href="/indsigt">← Alle indlæg</a>
     <div class="post-single-date mono">${formatDateDa(post.createdAt)}</div>
     <h1 class="post-single-title">${escapeHtml(post.title)}</h1>
     <div class="prose">${post.content}</div>`;

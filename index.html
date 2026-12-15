@@ -136,10 +136,7 @@
   section.block{ border-top:1px solid var(--line); padding:84px 44px; }
   .block-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:44px; flex-wrap:wrap; gap:20px; }
   .block-head h2{ font-size:clamp(1.5rem,3vw,2.0625rem); }
-  .see-all{ font-size:15px; color:var(--clay); border-bottom:1px solid rgba(192,90,43,0.4); cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
   .carousel-dots{ display:none; }
-  .see-all .arrow{ display:inline-block; transition:transform .22s cubic-bezier(.16,1,.3,1); }
-  .see-all:hover .arrow{ transform:translateX(4px); }
 
   .card-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
   .card{ border:1px solid var(--line); background:var(--paper-raised); padding:32px 30px; display:flex; flex-direction:column; gap:14px; transition:transform .3s cubic-bezier(.16,1,.3,1), border-color .3s ease, box-shadow .3s ease; box-shadow:0 1px 3px rgba(22,24,15,0.04); }
@@ -147,10 +144,6 @@
   .card-num{ font-size:11px; color:var(--clay); }
   .card h3{ font-size:22px; line-height:1.25; overflow-wrap:break-word; hyphens:auto; }
   .card p{ font-size:15px; line-height:1.7; color:var(--ink-body); overflow-wrap:break-word; }
-  .card-more{ font-size:13px; font-weight:600; color:var(--clay); border-bottom:1px solid rgba(192,90,43,0.4); margin-top:auto; padding-top:6px; align-self:flex-start; display:inline-flex; align-items:center; gap:6px; }
-  .card-more:hover{ color:var(--ink); border-bottom-color:var(--ink); }
-  .card-more .arrow{ display:inline-block; transition:transform .22s cubic-bezier(.16,1,.3,1); }
-  .card-more:hover .arrow{ transform:translateX(4px); }
 
   .processen{ border-top:1px solid var(--line); padding:84px 44px; }
   .processen-head{ display:flex; align-items:baseline; gap:40px; flex-wrap:wrap; margin-bottom:64px; }
@@ -203,7 +196,7 @@
   .form-grid input,.form-grid textarea{ padding:14px; background:var(--paper); font-size:16px; }
   .form-grid textarea{ min-height:130px; }
   .form-grid button{ min-width:125px; }
-  .form-grid button::after{ content:" →"; margin-left:12px; }
+
   .confirm{ display:none; color:var(--olive); font-size:14px; font-weight:600; margin-top:6px; }
 
   .footer{ border-top:1px solid var(--line); padding:34px 44px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px; }
@@ -331,44 +324,44 @@
         <div class="card-num mono">01</div>
         <h3>Kernefortælling</h3>
         <p>Jeg hjælper jer med at gøre jeres 'hvorfor' helt skarp og binde jeres fortid, nutid og fremtid sammen.</p>
-        <a href="/ydelser/kernefortaelling" class="card-more">Læs mere<span class="arrow">→</span></a>
+        <a href="/ydelser/kernefortaelling" class="action card-more" aria-label="Læs mere om kernefortælling">Læs mere</a>
       </div>
       <div class="card reveal">
         <div class="card-num mono">02</div>
         <h3>Kommunikationsstrategi og plan</h3>
         <p>Savner du en rød tråd og struktur i jeres kommunikationsindsats? Med en kommunikationsstrategi får I en klar kurs, der understøtter jeres forretningsmål og sikrer sammenhæng på tværs af alle kanaler.</p>
-        <a href="/ydelser/kommunikationsstrategi" class="card-more">Læs mere<span class="arrow">→</span></a>
+        <a href="/ydelser/kommunikationsstrategi" class="action card-more" aria-label="Læs mere om kommunikationsstrategi og plan">Læs mere</a>
       </div>
       <div class="card reveal">
         <div class="card-num mono">03</div>
         <h3>Ledelsesrådgivning og krisestyring</h3>
         <p>Skal I kommunikere et afgørende valg ud i organisationen, eller vil I stå bedre rustet i en krise? Jeg agerer din betroede rådgiver og zoomer ind på de kritiske spørgsmål, der melder sig i processen.</p>
-        <a href="/ydelser/ledelse-krisestyring" class="card-more">Læs mere<span class="arrow">→</span></a>
+        <a href="/ydelser/ledelse-krisestyring" class="action card-more" aria-label="Læs mere om ledelsesrådgivning og krisestyring">Læs mere</a>
       </div>
       <div class="card reveal">
         <div class="card-num mono">04</div>
         <h3>Digitalt indhold</h3>
         <p>Med +10.000 erhvervsartikler i bagagen hjælper jeg jer med at udvikle og producere indhold, der skaber høj værdi for modtageren og altid tager udgangspunkt i jeres formål, indsigt og mærkesager.</p>
-        <a href="/ydelser/digitalt-indhold" class="card-more">Læs mere<span class="arrow">→</span></a>
+        <a href="/ydelser/digitalt-indhold" class="action card-more" aria-label="Læs mere om digitalt indhold">Læs mere</a>
       </div>
       <div class="card reveal">
         <div class="card-num mono">05</div>
         <h3>Presse</h3>
         <p>Som journalist og redaktør kender jeg nyhedskriterierne i søvne og hvert et hjørne af det danske medielandskab. Jeg pitcher historier direkte til de mest relevante medier og opbygger relationer.</p>
-        <a href="/ydelser/pressearbejde" class="card-more">Læs mere<span class="arrow">→</span></a>
+        <a href="/ydelser/pressearbejde" class="action card-more" aria-label="Læs mere om presse">Læs mere</a>
       </div>
       <div class="card reveal">
         <div class="card-num mono">06</div>
         <h3>Hyr en erfaren kommunikatør</h3>
         <p>Er ressourcerne få eller opgaverne mange i jeres kommunikationsteam? Så hyr mig til en fast aftalt pris på uge- eller månedsbasis lige efter jeres behov. En fleksibel løsning, der hurtigt skaber værdi.</p>
-        <a href="/ydelser/hyr-kommunikator" class="card-more">Læs mere<span class="arrow">→</span></a>
+        <a href="/ydelser/hyr-kommunikator" class="action card-more" aria-label="Læs mere om at hyre en erfaren kommunikatør">Læs mere</a>
       </div>
     </div>
     <div class="carousel-dots" id="carouselDots" aria-hidden="true">
       <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
     </div>
-    <div style="margin-top:44px;">
-      <a href="/ydelser" class="see-all">Se alle ydelser og priser<span class="arrow">→</span></a>
+    <div style="margin-top:28px;text-align:center;">
+      <a href="/ydelser" class="action action-dark see-all">Se alle ydelser og priser</a>
     </div>
   </section>
 
@@ -473,7 +466,7 @@
     <div class="reveal">
       <div class="eyebrow mono">Kontakt</div>
       <h2>Skal vi tage en snak?</h2>
-      <p>Er du på jagt efter en erfaren kommunikatør, der kan styrke din forretning med kompetent <a href="/ydelser">rådgivning og løsninger</a> på jeres kommunikationsudfordringer?<br />Du er altid velkommen til at hive fat i mig. Den indledende dialog er naturligvis altid gratis. Ring, skriv eller lad os mødes over en kop kaffe for at drøfte de nærmere muligheder i et samarbejde.</p>
+      <p>Er du på jagt efter en erfaren kommunikatør, der kan styrke din forretning med kompetent <a class="inline-action" href="/ydelser">rådgivning og løsninger</a> på jeres kommunikationsudfordringer?<br />Du er altid velkommen til at hive fat i mig. Den indledende dialog er naturligvis altid gratis. Ring, skriv eller lad os mødes over en kop kaffe for at drøfte de nærmere muligheder i et samarbejde.</p>
       <div class="kontakt-info mono">
         <a href="mailto:soren@tougaardkommunikation.dk">soren@tougaardkommunikation.dk</a><br />
         <a href="tel:+4520781790">+45 20 78 17 90</a>
