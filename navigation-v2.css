@@ -33,20 +33,13 @@
   text-wrap:balance; overflow-wrap:anywhere; text-decoration:none;
   transition:background .18s,color .18s,border-color .18s;
 }
-.card-more { margin-top:auto; align-self:flex-start }
-.clients-link { display:flex; width:fit-content; margin-top:22px }
-.inline-action {
-  padding:2px 6px; background:var(--paper-raised); color:var(--ink);
-  border:1px solid #c7c3b6; border-radius:3px; font-weight:600;
-  box-decoration-break:clone; -webkit-box-decoration-break:clone;
-}
-.action-dark, .service .ydelse-cta a, .action:hover, .inline-action:hover {
+.action-dark, .service .ydelse-cta a, .action:hover {
   background:var(--ink); border-color:var(--ink); color:var(--paper-raised);
 }
 .action-dark:hover, .service .ydelse-cta a:hover, .post-item:hover .post-more {
   background:#a6441c; border-color:#a6441c; color:var(--paper-raised);
 }
-.action:focus-visible, .inline-action:focus-visible, .service .ydelse-cta a:focus-visible {
+.action:focus-visible, .service .ydelse-cta a:focus-visible {
   outline:2px solid var(--clay); outline-offset:3px;
 }
 .kontakt-info a { border:0 }
