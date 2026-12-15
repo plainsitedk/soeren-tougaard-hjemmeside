@@ -1,0 +1,24 @@
+.topbar a[href="/indsigt"] { display:none }
+.has-posts .topbar a[href="/indsigt"] { display:inline-block }
+@media (max-width:900px) {
+  .has-posts .nav a[href="/indsigt"] { display:none }
+  .topbar { flex-wrap:nowrap; padding:14px 18px; gap:10px }
+  .topbar .wordmark { flex:1 1 auto; white-space:normal; overflow:visible; font-size:16px; line-height:1.28 }
+  .topbar .nav { flex:none; gap:8px }
+  .topbar .btn-dark { padding:11px 12px }
+  .topbar .menu-toggle { width:40px; height:40px }
+}
+@media (max-width:419px) {
+  .topbar .wordmark { max-width:11em }
+}
+@media (max-width:355px) {
+  .topbar { padding:12px 10px; gap:5px }
+  .topbar .wordmark { font-size:14px }
+  .topbar .btn-dark { padding:11px 8px }
+}
+@media (min-width:901px) and (max-width:1120px) {
+  .topbar { padding:18px 20px }
+  .topbar .wordmark { font-size:16px }
+  .topbar .nav { gap:12px }
+  .topbar .nav a:not(.btn) { font-size:13px }
+}

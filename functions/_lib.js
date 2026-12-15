@@ -130,6 +130,8 @@ ${extraHead}
     .nav{ order:2; margin-left:auto; }
   }
 </style>
+<link rel="stylesheet" href="/navigation.css">
+<script defer src="/navigation.js"></script>
 </head>
 <body>
 

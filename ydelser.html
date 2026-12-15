@@ -105,7 +105,7 @@
   .ydelser-detail{ border-top:1px solid var(--line); padding:52px 44px; }
   .ydelser-tabs{ display:flex; flex-wrap:wrap; gap:10px; margin-bottom:40px; }
   .ydelse-tab{ all:unset; box-sizing:border-box; display:inline-flex; align-items:center; gap:8px; padding:11px 16px; border:1px solid var(--line); border-radius:2px; background:var(--paper-raised); font-family:Karla,sans-serif; font-size:13.5px; color:var(--ink-body); cursor:pointer; white-space:nowrap; transition:border-color .2s ease, background .2s ease, color .2s ease, transform .2s ease; }
-  .ydelse-tab .num{ font-size:10.5px; color:var(--clay); }
+  .ydelse-tab .num{ flex:none; white-space:nowrap; font-size:10.5px; color:var(--clay); }
   .ydelse-tab:hover{ border-color:var(--ink); transform:translateY(-1px); }
   .ydelse-tab.active{ background:var(--ink); border-color:var(--ink); color:var(--paper-raised); }
   .ydelse-tab.active .num{ color:var(--clay); }
@@ -159,7 +159,16 @@
     .mobile-menu a{ padding:12px 0; font-size:16px; color:var(--ink-body); border-bottom:1px solid var(--line); }
     .mobile-menu a:last-child{ border-bottom:none; }
   }
+  @media(max-width:600px){
+    .ydelser-tabs{ display:grid; grid-template-columns:42fr 58fr; gap:6px; margin-bottom:26px; }
+    .ydelse-tab:nth-child(3),.ydelse-tab:nth-child(8){ grid-column:1 / -1; }
+    .ydelse-tab{ min-height:44px; min-width:0; white-space:normal; overflow-wrap:anywhere; hyphens:auto; padding:10px 7px; gap:5px; line-height:1.35; }
+    .ydelse-panel h2{ font-size:clamp(18px,5.5vw,24px); }
+  }
+  @media(max-width:379px){ .ydelser-tabs{ grid-template-columns:1fr; } }
 </style>
+<link rel="stylesheet" href="/navigation.css">
+<script defer src="/navigation.js"></script>
 </head>
 <body>
 
