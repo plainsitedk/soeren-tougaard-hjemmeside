@@ -141,7 +141,7 @@ ${extraHead}
       <a href="/#processen">Processen</a>
       <a href="/#om-mig">Om mig</a>
       <a href="/#tidligere-kunder">Tidligere kunder</a>
-      <a href="/ydelser.html#priser">Priser</a>
+      <a href="/ydelser#priser">Priser</a>
       <a href="/indsigt" class="active">Indsigt</a>
       <a href="/#kontakt" class="btn btn-dark">Kontakt mig</a>
       <button type="button" class="menu-toggle" id="menuToggle" aria-label="Åbn menu" aria-expanded="false">☰</button>
@@ -151,7 +151,7 @@ ${extraHead}
       <a href="/#processen">Processen</a>
       <a href="/#om-mig">Om mig</a>
       <a href="/#tidligere-kunder">Tidligere kunder</a>
-      <a href="/ydelser.html#priser">Priser</a>
+      <a href="/ydelser#priser">Priser</a>
       <a href="/indsigt">Indsigt</a>
     </div>
   </div>

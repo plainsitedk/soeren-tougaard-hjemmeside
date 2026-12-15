@@ -2,7 +2,7 @@ import { getPosts } from './_lib.js';
 
 const STATIC_URLS = [
   { loc: 'https://tougaardkommunikation.dk/', changefreq: 'monthly', priority: '1.0' },
-  { loc: 'https://tougaardkommunikation.dk/ydelser.html', changefreq: 'monthly', priority: '0.8' },
+  { loc: 'https://tougaardkommunikation.dk/ydelser', changefreq: 'monthly', priority: '0.8' },
   { loc: 'https://tougaardkommunikation.dk/indsigt', changefreq: 'weekly', priority: '0.7' },
 ];
 
