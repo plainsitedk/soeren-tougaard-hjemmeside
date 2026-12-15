@@ -1,26 +1,26 @@
 import { services } from './_services.js';
 
 const base = 'https://tougaardkommunikation.dk/ydelser';
-const provider = { '@type': 'Person', name: 'Søren Tougaard' };
+const provider = { '@id': 'https://tougaardkommunikation.dk/#soeren-tougaard', '@type': 'Person', name: 'Søren Tougaard' };
 const labels = ['Kernefortælling', 'Kommunikationsstrategi og plan', 'Ledelsesrådgivning og krisestyring', 'Digitalt indhold', 'Mærkesager', 'Presse', 'Hyr en erfaren kommunikatør', 'Få viden om jeres indhold'];
 
-const pages = services.map(({slug, title, description, body}, i) => {
+const pages = services.map(({slug, title, seoTitle, description, body}, i) => {
   const url = base + '/' + slug;
-  const schema = { '@type': 'Service', name: title, description, url, provider };
+  const schema = { '@type': 'Service', '@id': url + '#service', name: title, serviceType: title, description, url, provider, areaServed: 'DK' };
   const contact = body.includes('ydelse-cta') ? '' : '<div class="ydelse-cta"><a href="/#kontakt">Kontakt mig</a></div>';
   const content = (body + contact).replace('<a href="/#kontakt"', '<a class="action action-dark" href="/#kontakt"');
   return {
-    slug, url, title: title + ' – Tougaard Kommunikation', description, schema,
+    slug, url, title: seoTitle + ' – Tougaard Kommunikation', description, schema,
     panel: `<h1>${title}</h1><div class="ydelse-body">${content}</div>`,
     label: labels[i],
   };
 });
 
 const overview = {
-  slug: '', url: base, title: 'Ydelser og priser – Tougaard Kommunikation',
+  slug: '', url: base, title: 'Kommunikationsrådgivning og priser – Tougaard Kommunikation',
   description: 'Alle ydelser og priser hos Tougaard Kommunikation: kernefortælling, strategi, ledelsesrådgivning, digitalt indhold, mærkesager, presse og mere.',
   schema: { '@type': 'ItemList', itemListElement: pages.map((p,i) => ({
-    '@type': 'ListItem', position: i+1, name:p.label, url:p.url
+    '@type': 'ListItem', position: i+1, name:p.label, url:p.url, item:p.schema
   })) },
   panel: pages[0].panel.replace('<h1>', '<h2>').replace('</h1>', '</h2>'),
 };

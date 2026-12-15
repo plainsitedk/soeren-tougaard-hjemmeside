@@ -1,6 +1,7 @@
 export const services = [
   {
     slug: "kernefortaelling",
+    seoTitle: "Kernefortælling for virksomheder",
     title: "Kernefortælling",
     description: "Hvad får kunderne til at vælge jer? Jeg interviewer ledere, medarbejdere og om muligt kunder og samler deres perspektiver i en fælles fortælling.",
     body: `<p>Mangler I en kernefortælling? Eller er den eksisterende blevet rusten?<br />Jeg hjælper jer med at gøre jeres 'hvorfor' helt skarp. Kommunikation uden en kernefortælling svarer til at gå med bind for øjnene.</p>
@@ -10,6 +11,7 @@ export const services = [
   },
   {
     slug: "kommunikationsstrategi",
+    seoTitle: "Kommunikationsstrategi og kommunikationsplan",
     title: "Kommunikationsstrategi og plan",
     description: "Fra forretningsmål til årshjul. Jeg hjælper jer med at vælge målgrupper, budskaber og kanaler og aftale, hvem der gør hvad hvornår.",
     body: `<p>Savner du en rød tråd og struktur i jeres kommunikationsindsats?<br />Bliver jeres strategi ikke fulgt op af klare budskaber til jeres interessenter? Så mangler I formentlig en strategi.</p>
@@ -20,6 +22,7 @@ export const services = [
   },
   {
     slug: "ledelse-krisestyring",
+    seoTitle: "Krisekommunikation og ledelsesrådgivning",
     title: "Ledelsesrådgivning og krisestyring",
     description: "Hvordan fortæller I om et opkøb eller et skuffende regnskab? Jeg rådgiver om timing og budskaber og træner ledelsen i at håndtere kritiske spørgsmål.",
     body: `<p>Har du og din bestyrelse truffet et afgørende valg, som du snart skal kommunikere ud i organisationen, til jeres kunder og øvrige samarbejdspartnere?<br />Måske har I opkøbt en konkurrent, er selv blevet opkøbt, må foretage organisationsændringer eller fremlægger et regnskab langt fra det forventede.</p>
@@ -30,6 +33,7 @@ export const services = [
   },
   {
     slug: "digitalt-indhold",
+    seoTitle: "Digitalt indhold til web og sociale medier",
     title: "Digitalt indhold til virksomheder",
     description: "Jeg skriver kundecases, nyhedsbreve og indhold til web og sociale medier med afsæt i jeres faglige viden og kundernes erfaringer.",
     body: `<p>Med +10.000 erhvervsartikler i bagagen hjælper jeg jer med at udvikle og producere indhold, der skaber høj værdi for modtageren.</p>
@@ -38,6 +42,7 @@ export const services = [
   },
   {
     slug: "maerkesager",
+    seoTitle: "Mærkesager og positionering for virksomheder",
     title: "Mærkesager og positionering",
     description: "Hvilke samfundsdebatter kan I bidrage til? Jeg hjælper med at vælge mærkesager og få jeres erfaringer frem i medier og debatindlæg.",
     body: `<p>Overser I en gylden mulighed for at gøre en forskel og positionere jer på nogle af samfundets allervigtigste dagsordener?</p>
@@ -46,6 +51,7 @@ export const services = [
   },
   {
     slug: "pressearbejde",
+    seoTitle: "Pressearbejde og pressemeddelelser",
     title: "Pressearbejde og pressemeddelelser",
     description: "Jeg vurderer historiens nyhedsværdi, skriver pressemeddelelsen og følger op hos relevante medier. I kan også få hjælp til pressevagt i weekenden.",
     body: `<p>Pressemeddelelsen er bestemt ikke død. Men håndværket skal gøres ordentligt. Jeg er naturligvis klar i spyttet, hvis din historie ikke har pressepotentiale.</p>
@@ -57,6 +63,7 @@ export const services = [
   },
   {
     slug: "hyr-kommunikator",
+    seoTitle: "Hyr en ekstern kommunikationskonsulent",
     title: "Hyr en erfaren kommunikatør",
     description: "Har I brug for ekstra hænder i kommunikationsteamet? Hyr mig på uge- eller månedsbasis til en fast aftalt pris.",
     body: `<p>Er ressourcerne få eller opgaverne mange i jeres kommunikationsteam? Så hyr mig til en fast aftalt pris på uge- eller månedsbasis efter behov.</p>
@@ -65,6 +72,7 @@ export const services = [
   },
   {
     slug: "indholdstjek",
+    seoTitle: "Indholdstjek af web, nyhedsbreve og sociale medier",
     title: "Indholdstjek af jeres kommunikation",
     description: "Jeg gennemgår et års indhold på tværs af web, sociale medier, nyhedsbreve og presse og giver konkrete råd til at nå jeres målgrupper.",
     body: `<p>Afspejler jeres indhold, hvem der er jeres vigtigste interessent? Er der andre interessenter, I slet ikke rammer?</p>

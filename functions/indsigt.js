@@ -49,7 +49,7 @@ export async function onRequestGet({ env }) {
     canonical: 'https://tougaardkommunikation.dk/indsigt',
     bodyHtml,
     jsonLd,
-    extraHead: listCss,
+    extraHead: listCss + (posts.length ? '' : '<meta name="robots" content="noindex,follow">'),
   });
 
   return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
