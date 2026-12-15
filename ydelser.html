@@ -159,6 +159,17 @@
     .mobile-menu a{ padding:12px 0; font-size:16px; color:var(--ink-body); border-bottom:1px solid var(--line); }
     .mobile-menu a:last-child{ border-bottom:none; }
   }
+  @media(min-width:800px){
+    .page-head{ max-width:none; padding-block:56px 44px; }
+    .page-head p{ max-width:94ch; text-wrap:pretty; }
+    .ydelser-detail{ display:grid; grid-template-columns:clamp(280px,26vw,360px) minmax(0,1fr); gap:clamp(36px,6vw,104px); align-items:start; }
+    .ydelser-tabs{ display:grid; grid-template-columns:1fr; margin:0; gap:8px; }
+    .ydelse-tab{ min-height:44px; white-space:normal; line-height:1.4; font-size:14px; }
+    .ydelse-panel{ padding-top:5px; }
+    .ydelse-panel h2{ font-size:clamp(25px,2.4vw,36px); }
+    .ydelse-body p{ font-size:18px; max-width:58ch; }
+    .ydelse-cta{ margin-top:26px; }
+  }
   @media(max-width:600px){
     .ydelser-tabs{ display:grid; grid-template-columns:42fr 58fr; gap:6px; margin-bottom:26px; }
     .ydelse-tab:nth-child(3),.ydelse-tab:nth-child(8){ grid-column:1 / -1; }
