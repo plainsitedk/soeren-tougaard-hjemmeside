@@ -53,7 +53,7 @@ export function formatDateDa(iso) {
 
 // Shared page chrome (topbar, footer, design tokens) for the server-rendered /indsigt pages,
 // kept visually identical to index.html / ydelser.html so the blog doesn't look bolted on.
-export function renderPage({ title, description, canonical, bodyHtml, jsonLd, extraHead = '' }) {
+export function renderPage({ title, description, canonical, bodyHtml, jsonLd, extraHead = '', section = 'indsigt' }) {
   return `<!DOCTYPE html>
 <html lang="da">
 <head>
@@ -137,17 +137,17 @@ ${extraHead}
   <div class="topbar">
     <a href="/" class="wordmark" style="border-bottom:none;color:var(--ink);">Tougaard Kommunikation</a>
     <div class="nav">
-      <a href="/#ydelser">Ydelser</a>
+      <a href="${section === 'ydelser' ? '/ydelser' : '/#ydelser'}">Ydelser</a>
       <a href="/#processen">Processen</a>
       <a href="/#om-mig">Om mig</a>
       <a href="/#tidligere-kunder">Tidligere kunder</a>
       <a href="/ydelser#priser">Priser</a>
-      <a href="/indsigt" class="active">Indsigt</a>
+      <a href="/indsigt" ${section === 'indsigt' ? 'class="active"' : ''}>Indsigt</a>
       <a href="/#kontakt" class="btn btn-dark">Kontakt mig</a>
       <button type="button" class="menu-toggle" id="menuToggle" aria-label="Åbn menu" aria-expanded="false">☰</button>
     </div>
     <div class="mobile-menu" id="mobileMenu">
-      <a href="/#ydelser">Ydelser</a>
+      <a href="${section === 'ydelser' ? '/ydelser' : '/#ydelser'}">Ydelser</a>
       <a href="/#processen">Processen</a>
       <a href="/#om-mig">Om mig</a>
       <a href="/#tidligere-kunder">Tidligere kunder</a>
@@ -181,7 +181,7 @@ ${bodyHtml}
   fetch('/api/track', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ path: 'indsigt', referrer: document.referrer })
+    body: JSON.stringify({ path: ${JSON.stringify(section)}, referrer: document.referrer })
   }).catch(function(){});
 </script>
 </body>

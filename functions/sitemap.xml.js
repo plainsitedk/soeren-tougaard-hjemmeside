@@ -1,6 +1,12 @@
 import { getPosts } from './_lib.js';
 
+import { services } from './_services.js';
+
 const STATIC_URLS = [
+  ...services.map(({ slug }) => ({
+    loc: 'https://tougaardkommunikation.dk/ydelser/' + slug,
+    changefreq: 'monthly', priority: '0.8',
+  })),
   { loc: 'https://tougaardkommunikation.dk/', changefreq: 'monthly', priority: '1.0' },
   { loc: 'https://tougaardkommunikation.dk/ydelser', changefreq: 'monthly', priority: '0.8' },
   { loc: 'https://tougaardkommunikation.dk/indsigt', changefreq: 'weekly', priority: '0.7' },
