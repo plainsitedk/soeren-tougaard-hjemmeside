@@ -1,17 +1,63 @@
+import { services } from './_services.js';
+
+const base = 'https://tougaardkommunikation.dk/ydelser';
+const provider = { '@type': 'Person', name: 'Søren Tougaard' };
+const labels = ['Kernefortælling', 'Kommunikationsstrategi og plan', 'Ledelsesrådgivning og krisestyring', 'Digitalt indhold', 'Mærkesager', 'Presse', 'Hyr en erfaren kommunikatør', 'Få viden om jeres indhold'];
+
+const pages = services.map(({slug, title, description, body}, i) => {
+  const url = base + '/' + slug;
+  const schema = { '@type': 'Service', name: title, description, url, provider };
+  const contact = body.includes('ydelse-cta') ? '' : '<div class="ydelse-cta"><a href="/#kontakt">Kontakt mig</a></div>';
+  const content = (body + contact).replace('<a href="/#kontakt"', '<a class="action action-dark" href="/#kontakt"');
+  return {
+    slug, url, title: title + ' – Tougaard Kommunikation', description, schema,
+    panel: `<h1>${title}</h1><div class="ydelse-body">${content}</div>`,
+    label: labels[i],
+  };
+});
+
+const overview = {
+  slug: '', url: base, title: 'Ydelser og priser – Tougaard Kommunikation',
+  description: 'Alle ydelser og priser hos Tougaard Kommunikation: kernefortælling, strategi, ledelsesrådgivning, digitalt indhold, mærkesager, presse og mere.',
+  schema: { '@type': 'ItemList', itemListElement: pages.map((p,i) => ({
+    '@type': 'ListItem', position: i+1, name:p.label, url:p.url
+  })) },
+  panel: pages[0].panel.replace('<h1>', '<h2>').replace('</h1>', '</h2>'),
+};
+
+function metadata(page) {
+  const items = [{name:'Forside',item:'https://tougaardkommunikation.dk/'}, {name:'Ydelser og priser',item:base}];
+  if (page.slug) items.push({name:page.schema.name,item:page.url});
+  return { '@context':'https://schema.org', '@graph':[page.schema, {
+    '@type':'BreadcrumbList', itemListElement:items.map((item,i)=>({'@type':'ListItem',position:i+1,...item}))
+  }] };
+}
+
+const routes = Object.fromEntries([overview,...pages].map(p=>[p.slug,{...p, schema:metadata(p)}]));
+const routeData = JSON.stringify(routes).replaceAll('<', '\\u003c');
+
+export function servicePage(slug = '') {
+  if (!Object.hasOwn(routes, slug)) return new Response('Ydelsen blev ikke fundet', {status:404});
+  const page = routes[slug];
+  const heading = slug ? 'div' : 'h1';
+  const links = pages.map((p,i) => {
+    const active = p.slug === (slug || pages[0].slug);
+    return `<a class="ydelse-tab${active ? ' active' : ''}" href="/ydelser/${p.slug}" data-slug="${p.slug}"${active ? ' aria-current="true"' : ''}><span class="num mono">0${i+1}</span>${p.label}</a>`;
+  }).join('\n');
+  const html = `
 <!DOCTYPE html>
 <html lang="da">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<script>if ('scrollRestoration' in history) { history.scrollRestoration = 'manual'; }</script>
-<title>Ydelser og priser – Tougaard Kommunikation</title>
-<meta name="description" content="Alle ydelser og priser hos Tougaard Kommunikation: kernefortælling, strategi, ledelsesrådgivning, digitalt indhold, mærkesager, presse og mere." />
+<title>${page.title}</title>
+<meta name="description" content="${page.description}" />
 <meta name="theme-color" content="#F6F4ED" />
-<link rel="canonical" href="https://tougaardkommunikation.dk/ydelser" />
+<link rel="canonical" href="${page.url}" />
 <meta property="og:type" content="website" />
-<meta property="og:url" content="https://tougaardkommunikation.dk/ydelser" />
-<meta property="og:title" content="Ydelser og priser – Tougaard Kommunikation" />
-<meta property="og:description" content="Alle ydelser og priser hos Tougaard Kommunikation: kernefortælling, strategi, ledelsesrådgivning, digitalt indhold, mærkesager, presse og mere." />
+<meta property="og:url" content="${page.url}" />
+<meta property="og:title" content="${page.title}" />
+<meta property="og:description" content="${page.description}" />
 <meta property="og:image" content="https://tougaardkommunikation.dk/images/portraet.jpg" />
 <meta property="og:image:width" content="1600" />
 <meta property="og:image:height" content="1307" />
@@ -21,32 +67,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Karla:ital,wght@0,300..700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    { "@type": "ListItem", "position": 1, "name": "Forside", "item": "https://tougaardkommunikation.dk/" },
-    { "@type": "ListItem", "position": 2, "name": "Ydelser og priser", "item": "https://tougaardkommunikation.dk/ydelser" }
-  ]
-}
-</script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "ItemList",
-  "itemListElement": [
-    { "@type": "Service", "url": "https://tougaardkommunikation.dk/ydelser/kernefortaelling", "position": 1, "name": "Kernefortælling", "provider": { "@type": "Person", "name": "Søren Tougaard" } },
-    { "@type": "Service", "url": "https://tougaardkommunikation.dk/ydelser/kommunikationsstrategi", "position": 2, "name": "Kommunikationsstrategi og plan", "provider": { "@type": "Person", "name": "Søren Tougaard" } },
-    { "@type": "Service", "url": "https://tougaardkommunikation.dk/ydelser/ledelse-krisestyring", "position": 3, "name": "Ledelsesrådgivning og krisestyring", "provider": { "@type": "Person", "name": "Søren Tougaard" } },
-    { "@type": "Service", "url": "https://tougaardkommunikation.dk/ydelser/digitalt-indhold", "position": 4, "name": "Digitalt indhold", "provider": { "@type": "Person", "name": "Søren Tougaard" } },
-    { "@type": "Service", "url": "https://tougaardkommunikation.dk/ydelser/maerkesager", "position": 5, "name": "Mærkesager", "provider": { "@type": "Person", "name": "Søren Tougaard" } },
-    { "@type": "Service", "url": "https://tougaardkommunikation.dk/ydelser/pressearbejde", "position": 6, "name": "Presse", "provider": { "@type": "Person", "name": "Søren Tougaard" } },
-    { "@type": "Service", "url": "https://tougaardkommunikation.dk/ydelser/hyr-kommunikator", "position": 7, "name": "Hyr en erfaren kommunikatør", "provider": { "@type": "Person", "name": "Søren Tougaard" } },
-    { "@type": "Service", "url": "https://tougaardkommunikation.dk/ydelser/indholdstjek", "position": 8, "name": "Indholdstjek", "provider": { "@type": "Person", "name": "Søren Tougaard" } }
-  ]
-}
-</script>
+<script type="application/ld+json" id="schema">${JSON.stringify(page.schema)}</script>
+<noscript><style>.site .reveal{opacity:1;transform:none}</style></noscript>
 <style>
   :root{
     --paper:#F6F4ED; --paper-raised:#FFFDF8; --paper-sunken:#EFECE2;
@@ -99,7 +121,7 @@
 
   .page-head{ padding:76px 44px 44px; max-width:70ch; }
   .eyebrow{ font-size:13.5px; letter-spacing:0.12em; text-transform:uppercase; color:var(--clay); margin-bottom:18px; font-weight:500; }
-  .page-head h1{ font-size:clamp(2rem,4vw,2.75rem); line-height:1.14; margin-bottom:18px; }
+   .page-head .intro-title{ font-family:"Libre Baskerville",Georgia,serif; font-weight:400; letter-spacing:-.02em; font-size:clamp(2rem,4vw,2.75rem); line-height:1.14; margin-bottom:18px; }
   .page-head p{ font-size:17px; line-height:1.65; color:var(--ink-body); }
 
   .ydelser-detail{ border-top:1px solid var(--line); padding:52px 44px; }
@@ -114,7 +136,7 @@
   .ydelse-panel{ animation:panelIn .3s cubic-bezier(.16,1,.3,1); }
   @keyframes panelIn{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:translateY(0); } }
   @media (prefers-reduced-motion: reduce){ .ydelse-panel{ animation:none; } }
-  .ydelse-panel h2{ font-size:24px; line-height:1.25; margin-bottom:22px; overflow-wrap:break-word; hyphens:auto; }
+  .ydelse-panel :is(h1,h2){ font-size:24px; line-height:1.25; margin-bottom:22px; overflow-wrap:break-word; hyphens:auto; }
   .ydelse-body p{ font-size:16px; line-height:1.75; color:var(--ink-body); margin-bottom:14px; max-width:64ch; }
   .ydelse-body p:last-of-type{ margin-bottom:0; }
   .ydelse-cta{ margin-top:18px; }
@@ -166,7 +188,7 @@
     .ydelser-tabs{ display:grid; grid-template-columns:1fr; margin:0; gap:8px; }
     .ydelse-tab{ min-height:44px; white-space:normal; line-height:1.4; font-size:14px; }
     .ydelse-panel{ padding-top:5px; }
-    .ydelse-panel h2{ font-size:clamp(25px,2.4vw,36px); }
+    .ydelse-panel :is(h1,h2){ font-size:clamp(25px,2.4vw,36px); }
     .ydelse-body p{ font-size:18px; max-width:58ch; }
     .ydelse-cta{ margin-top:26px; }
   }
@@ -174,9 +196,15 @@
     .ydelser-tabs{ display:grid; grid-template-columns:42fr 58fr; gap:6px; margin-bottom:26px; }
     .ydelse-tab:nth-child(3),.ydelse-tab:nth-child(8){ grid-column:1 / -1; }
     .ydelse-tab{ min-height:44px; min-width:0; white-space:normal; overflow-wrap:anywhere; hyphens:auto; padding:10px 7px; gap:5px; line-height:1.35; }
-    .ydelse-panel h2{ font-size:clamp(18px,5.5vw,24px); }
+    .ydelse-panel :is(h1,h2){ font-size:clamp(18px,5.5vw,24px); }
   }
   @media(max-width:379px){ .ydelser-tabs{ grid-template-columns:1fr; } }
+  .ydelser-detail{ overflow-anchor:none; }
+  .ydelse-tab{ text-decoration:none; }
+  .ydelse-panel{ min-width:0; scroll-margin-top:96px; }
+  @media(min-width:901px) and (min-height:600px){
+    .ydelser-tabs{ position:sticky; top:108px; }
+  }
 </style>
 <link rel="stylesheet" href="/navigation-v2.css">
 <script defer src="/navigation.js"></script>
@@ -211,85 +239,13 @@
 
   <div id="main" class="page-head reveal">
     <div class="eyebrow mono">Ydelser og priser</div>
-    <h1>Sæt kursen og skab sammenhæng</h1>
+    <${heading} class="intro-title">Sæt kursen og skab sammenhæng</${heading}>
     <p>Jeg leverer målrettede kommunikationsløsninger og modtagerorienterede fortællinger om virksomhedens formål, milepæle og den forskel, I gør for kunder og samfund. Historier, der skaber tillid, tiltrækker nye kunder og udvider jeres forretningsforbindelser.</p>
   </div>
 
-  <div class="ydelser-detail reveal" id="ydelserDetail">
-    <div class="ydelser-tabs" role="tablist">
-      <button class="ydelse-tab active" data-slug="kernefortaelling" role="tab" aria-selected="true"><span class="num mono">01</span>Kernefortælling</button>
-      <button class="ydelse-tab" data-slug="kommunikationsstrategi" role="tab" aria-selected="false"><span class="num mono">02</span>Kommunikationsstrategi og plan</button>
-      <button class="ydelse-tab" data-slug="ledelse-krisestyring" role="tab" aria-selected="false"><span class="num mono">03</span>Ledelsesrådgivning og krisestyring</button>
-      <button class="ydelse-tab" data-slug="digitalt-indhold" role="tab" aria-selected="false"><span class="num mono">04</span>Digitalt indhold</button>
-      <button class="ydelse-tab" data-slug="maerkesager" role="tab" aria-selected="false"><span class="num mono">05</span>Mærkesager</button>
-      <button class="ydelse-tab" data-slug="pressearbejde" role="tab" aria-selected="false"><span class="num mono">06</span>Presse</button>
-      <button class="ydelse-tab" data-slug="hyr-kommunikator" role="tab" aria-selected="false"><span class="num mono">07</span>Hyr en erfaren kommunikatør</button>
-      <button class="ydelse-tab" data-slug="indholdstjek" role="tab" aria-selected="false"><span class="num mono">08</span>Få viden om jeres indhold</button>
-    </div>
-
-    <div class="ydelse-panel active" data-slug="kernefortaelling" role="tabpanel">
-      <h2>Kernefortælling</h2>
-      <div class="ydelse-body">
-        <p>Hvad får kunderne til at vælge jer? Jeg interviewer ledere, medarbejdere og om muligt kunder og samler deres perspektiver i en fælles fortælling.</p>
-        <div class="ydelse-cta"><a class="action action-dark" href="/ydelser/kernefortaelling">Læs mere om kernefortælling</a></div>
-      </div>
-    </div>
-
-    <div class="ydelse-panel" data-slug="kommunikationsstrategi" role="tabpanel" hidden>
-      <h2>Kommunikationsstrategi og plan</h2>
-      <div class="ydelse-body">
-        <p>Fra forretningsmål til årshjul. Jeg hjælper jer med at vælge målgrupper, budskaber og kanaler og aftale, hvem der gør hvad hvornår.</p>
-        <div class="ydelse-cta"><a class="action action-dark" href="/ydelser/kommunikationsstrategi">Læs mere om kommunikationsstrategi og plan</a></div>
-      </div>
-    </div>
-
-    <div class="ydelse-panel" data-slug="ledelse-krisestyring" role="tabpanel" hidden>
-      <h2>Ledelsesrådgivning og krisestyring</h2>
-      <div class="ydelse-body">
-        <p>Hvordan fortæller I om et opkøb eller et skuffende regnskab? Jeg rådgiver om timing og budskaber og træner ledelsen i at håndtere kritiske spørgsmål.</p>
-        <div class="ydelse-cta"><a class="action action-dark" href="/ydelser/ledelse-krisestyring">Læs mere om ledelsesrådgivning og krisestyring</a></div>
-      </div>
-    </div>
-
-    <div class="ydelse-panel" data-slug="digitalt-indhold" role="tabpanel" hidden>
-      <h2>Digitalt indhold</h2>
-      <div class="ydelse-body">
-        <p>Jeg skriver kundecases, nyhedsbreve og indhold til web og sociale medier med afsæt i jeres faglige viden og kundernes erfaringer.</p>
-        <div class="ydelse-cta"><a class="action action-dark" href="/ydelser/digitalt-indhold">Læs mere om digitalt indhold til virksomheder</a></div>
-      </div>
-    </div>
-
-    <div class="ydelse-panel" data-slug="maerkesager" role="tabpanel" hidden>
-      <h2>Mærkesager</h2>
-      <div class="ydelse-body">
-        <p>Hvilke samfundsdebatter kan I bidrage til? Jeg hjælper med at vælge mærkesager og få jeres erfaringer frem i medier og debatindlæg.</p>
-        <div class="ydelse-cta"><a class="action action-dark" href="/ydelser/maerkesager">Læs mere om mærkesager og positionering</a></div>
-      </div>
-    </div>
-
-    <div class="ydelse-panel" data-slug="pressearbejde" role="tabpanel" hidden>
-      <h2>Presse</h2>
-      <div class="ydelse-body">
-        <p>Jeg vurderer historiens nyhedsværdi, skriver pressemeddelelsen og følger op hos relevante medier. I kan også få hjælp til pressevagt i weekenden.</p>
-        <div class="ydelse-cta"><a class="action action-dark" href="/ydelser/pressearbejde">Læs mere om pressearbejde og pressemeddelelser</a></div>
-      </div>
-    </div>
-
-    <div class="ydelse-panel" data-slug="hyr-kommunikator" role="tabpanel" hidden>
-      <h2>Hyr en erfaren kommunikatør</h2>
-      <div class="ydelse-body">
-        <p>Har I brug for ekstra hænder i kommunikationsteamet? Hyr mig på uge- eller månedsbasis til en fast aftalt pris.</p>
-        <div class="ydelse-cta"><a class="action action-dark" href="/ydelser/hyr-kommunikator">Læs mere om at hyre en kommunikatør</a></div>
-      </div>
-    </div>
-
-    <div class="ydelse-panel" data-slug="indholdstjek" role="tabpanel" hidden>
-      <h2>Få viden om jeres indhold</h2>
-      <div class="ydelse-body">
-        <p>Jeg gennemgår et års indhold på tværs af web, sociale medier, nyhedsbreve og presse og giver konkrete råd til at nå jeres målgrupper.</p>
-        <div class="ydelse-cta"><a class="action action-dark" href="/ydelser/indholdstjek">Læs mere om indholdstjek af jeres kommunikation</a></div>
-      </div>
-    </div>
+  <div class="ydelser-detail" id="ydelserDetail">
+    <nav class="ydelser-tabs" aria-label="Ydelser">${links}</nav>
+    <article class="ydelse-panel" aria-live="polite">${page.panel}</article>
   </div>
 
   <div class="priser" id="priser">
@@ -361,37 +317,6 @@
     els.forEach(function(el){ io.observe(el); });
   })();
 
-  var ydelseTabs = Array.prototype.slice.call(document.querySelectorAll('.ydelse-tab'));
-  var ydelsePanels = Array.prototype.slice.call(document.querySelectorAll('.ydelse-panel'));
-
-  function openYdelse(slug){
-    var found = false;
-    ydelseTabs.forEach(function(tab){
-      var match = tab.getAttribute('data-slug') === slug;
-      tab.classList.toggle('active', match);
-      tab.setAttribute('aria-selected', match ? 'true' : 'false');
-      if (match) found = true;
-    });
-    if (!found) return;
-    ydelsePanels.forEach(function(panel){
-      var match = panel.getAttribute('data-slug') === slug;
-      panel.classList.toggle('active', match);
-      panel.hidden = !match;
-    });
-  }
-
-  ydelseTabs.forEach(function(tab){
-    tab.addEventListener('click', function(){
-      var slug = tab.getAttribute('data-slug');
-      openYdelse(slug);
-      fetch('/api/event', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type: 'ydelse_click', slug: slug })
-      }).catch(function(){});
-    });
-  });
-
   var menuToggle = document.getElementById('menuToggle');
   var mobileMenu = document.getElementById('mobileMenu');
 
@@ -434,27 +359,10 @@
     body: JSON.stringify({ path: 'ydelser', referrer: document.referrer })
   }).catch(function(){});
 
-  // On reload (F5 / cmd+R), always start at the top instead of restoring scroll position or jumping to a stale #hash.
-  var navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-  var isReload = navEntry ? navEntry.type === 'reload' : (performance.navigation && performance.navigation.type === 1);
-
-  if (isReload) {
-    window.scrollTo(0, 0);
-    if (history.replaceState) history.replaceState(null, '', location.pathname);
-  } else if (location.hash) {
-    // Arriving with a #hash (e.g. index.html -> ydelser.html#kernefortaelling): scroll smoothly instead of snapping.
-    var landingId = location.hash.slice(1);
-    var isYdelseSlug = ydelseTabs.some(function(t){ return t.getAttribute('data-slug') === landingId; });
-    var landingEl = isYdelseSlug ? document.getElementById('ydelserDetail') : document.getElementById(landingId);
-    if (landingEl) {
-      if (isYdelseSlug) openYdelse(landingId);
-      window.scrollTo(0, 0);
-      window.addEventListener('load', function(){
-        setTimeout(function(){ smoothScrollTo(isYdelseSlug ? 'ydelserDetail' : landingId); }, 50);
-      });
-    }
-  }
 </script>
-
+<script type="application/json" id="service-data">${routeData}</script>
+<script src="/service-view.js"></script>
 </body>
-</html>
+</html>`;
+  return new Response(html.trim(), {headers:{'Content-Type':'text/html; charset=utf-8'}});
+}
