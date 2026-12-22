@@ -19,6 +19,10 @@ export async function published(env) {
   if(r.live) data[r.id]=r.id==='home'?{...defaults.home,...JSON.parse(r.live)}:JSON.parse(r.live);
   else delete data[r.id];
  }
+ for(const [id,item] of Object.entries(data)){
+  if(item.hidden||(id.startsWith('service/')&&data.layout.hiddenGroups?.includes(item.group)))delete data[id];
+ }
+ data.prices={rows:data.prices.rows.filter(row=>!row.hidden)};
  return data;
 }
 export function catalog(data) {

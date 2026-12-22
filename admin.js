@@ -76,15 +76,25 @@ const current=d=>d.draft||d.live;
 const records=kind=>Object.values(docs).filter(d=>d.id.startsWith(kind+'/')&&current(d));
 const date=t=>t?new Date(t).toLocaleDateString('da-DK',{day:'numeric',month:'short',year:'numeric'}):'';
 const when=t=>date(t)+' kl. '+new Date(t).toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'});
-const visible=d=>d.live&&!d.live.placeholder&&!(Date.parse(d.live.createdAt)>Date.now());
+const groupHidden=i=>docs.layout.live.hiddenGroups?.includes(i);
+const hidden=d=>d.live?.hidden||(d.id.startsWith('service/')&&groupHidden(d.live?.group));
+const visible=d=>d.live&&!hidden(d)&&!d.live.placeholder&&!(Date.parse(d.live.createdAt)>Date.now());
 const name=d=>d.id==='layout'?'Rækkefølge':nav[d.id]||current(d)?.title||d.id.split('/').pop();
 function badge(d){
- const [style,label]=!current(d)?['grey','Arkiveret']:d.draft?[ '',visible(d)?'Med kladde':'Kladde']:d.live.placeholder?['','Mangler tekst']:visible(d)?['green','Udgivet']:['grey','Planlagt'];
+ const [style,label]=hidden(d)?['grey',d.live.hidden?'Skjult':'Skjult kategori']:!current(d)?['grey','Arkiveret']:d.draft?[ '',visible(d)?'Med kladde':'Kladde']:d.live.placeholder?['','Mangler tekst']:visible(d)?['green','Udgivet']:['grey','Planlagt'];
  return '<span class="badge '+style+'">'+label+'</span>';
 }
-function row(d,sub=''){
+function toggleButton(id,i){
+ const d=docs[id], category=id==='layout';
+ if(!category&&!d?.live)return '';
+ const off=category?groupHidden(i):d.live.hidden;
+ const label=off?'Vis igen':'Skjul';
+ return `<button class="toggle" data-toggle="${e(id)}" data-action="${off?'show':'hide'}" data-cat="${i??''}" aria-label="${label} · ${e(category?groups()[i]:name(d))}">${label}</button>`;
+}
+function row(d,sub='',toggle=false){
  const section=d.id.startsWith('post/')?'blog':'ydelser';
- return `<a class="row" href="#${d.id.includes('/')?section+'/'+d.id.split('/')[1]:d.id}"><span>${e(name(d))}<small>${e(sub)}</small></span>${badge(d)}${icon('next')}</a>`;
+ const link=`<a class="row" href="#${d.id.includes('/')?section+'/'+d.id.split('/')[1]:d.id}"><span>${e(name(d))}<small>${e(sub)}</small></span>${badge(d)}${icon('next')}</a>`;
+ return toggle&&d.live?'<div class="toggle-row">'+link+toggleButton(d.id)+'</div>':link;
 }
 const title=(t,p='',action='')=>`<div class="top"><div><h1>${e(t)}</h1>${p?'<p>'+e(p)+'</p>':''}</div>${action}</div>`;
 const add=kind=>`<a href="#${kind}/+" class="button primary">${icon('plus')}${kind==='blog'?'Nyt indlæg':'Ny ydelse'}</a>`;
@@ -129,11 +139,11 @@ function controls(i,n,label){
  <button data-dir="1" aria-label="Flyt ${e(label)} ned" ${i===n-1?'disabled':''}>↓</button></div>`;
 }
 function sortable(key,items){
- return '<div data-sort="'+key+'">'+items.map((t,i)=>'<div class="sortrow"><span>'+e(t)+'</span>'+controls(i,items.length,t)+'</div>').join('')+'</div>';
+ return '<div data-sort="'+key+'">'+items.map((t,i)=>'<div class="sortrow"><span>'+e(t)+'</span>'+(key==='groups'?toggleButton('layout',model.groups[i]):toggleButton(model.items[key][i]))+controls(i,items.length,t)+'</div>').join('')+'</div>';
 }
 function orderFields(){
  const names=groups();
- return '<div class="panel"><h2>Kategorier</h2><p>Træk i håndtaget eller brug pilene. Udgiv for at opdatere forsiden og ydelsessiden.</p>'+sortable('groups',model.groups.map(i=>names[i]))+'</div>'+
+ return '<div class="panel"><h2>Kategorier</h2><p>Træk i håndtaget eller brug pilene. Udgiv for at gemme rækkefølgen. Skjul og Vis igen virker straks på staging.</p>'+sortable('groups',model.groups.map(i=>names[i]))+'</div>'+
  model.groups.map(i=>'<div class="panel"><h2>'+e(names[i])+'</h2>'+sortable(i,model.items[i].map(id=>name(docs[id])))+'</div>').join('');
 }
 function move(list,from,to){
@@ -191,16 +201,16 @@ function listing(kind){
  const blog=kind==='post',id=blog?'blog':'ydelser';
  const list=records(kind);
  main.innerHTML=title(blog?'Blog':'Ydelser',blog?'Skriv, planlæg og udgiv indlæg under Indsigt.':'Redigér underpunkterne i de fire kategorier.',blog?add(id):'<div class="actions"><a href="#layout" class="button">↕ Rækkefølge</a>'+add(id)+'</div>')+
- '<div class="filters"><input aria-label="Søg" id="search" placeholder="Søg efter titel"><select aria-label="Kategori" id="filter"><option value="">Alle kategorier</option>'+options(docs.layout.live.groups.map(i=>[i,groups()[i]]),'')+'</select><select id="state" aria-label="Status"><option value="">Alle statusser</option><option value="live">Udgivet</option><option value="draft">Kladder</option><option value="missing">Mangler tekst</option><option value="planned">Planlagt</option></select></div><section id="results"></section>';
+ '<div class="filters"><input aria-label="Søg" id="search" placeholder="Søg efter titel"><select aria-label="Kategori" id="filter"><option value="">Alle kategorier</option>'+options(docs.layout.live.groups.map(i=>[i,groups()[i]]),'')+'</select><select id="state" aria-label="Status"><option value="">Alle statusser</option><option value="live">Udgivet</option><option value="draft">Kladder</option><option value="hidden">Skjult</option><option value="missing">Mangler tekst</option><option value="planned">Planlagt</option></select></div><section id="results"></section>';
  function update(){
   const query=$('#search').value.toLowerCase(),state=$('#state').value,group=$('#filter').value;
-  const filtered=list.filter(d=>name(d).toLowerCase().includes(query)&&(!group||current(d).group===Number(group))&&(!state||({live:visible(d),draft:d.draft,missing:d.live?.placeholder,planned:Date.parse(d.live?.createdAt)>Date.now()})[state]));
+  const filtered=list.filter(d=>name(d).toLowerCase().includes(query)&&(!group||current(d).group===Number(group))&&(!state||({live:visible(d),hidden:hidden(d),draft:d.draft,missing:!hidden(d)&&d.live?.placeholder,planned:Date.parse(d.live?.createdAt)>Date.now()})[state]));
   $('#results').innerHTML=blog?
-   '<div class="panel">'+(filtered.sort((a,b)=>b.changed.localeCompare(a.changed)).map(d=>row(d,groups()[current(d).group]+' · '+(current(d).createdAt?when(current(d).createdAt):'Gemt '+date(d.changed)))).join('')||(!list.length?'<div class="empty"><h2>Dit første indlæg</h2><p>Start med en kladde. Kun du kan se den i redaktionen.</p>'+add('blog')+'</div>':empty('Ingen resultater.')))+'</div>':
+   '<div class="panel">'+(filtered.sort((a,b)=>b.changed.localeCompare(a.changed)).map(d=>row(d,groups()[current(d).group]+' · '+(current(d).createdAt?when(current(d).createdAt):'Gemt '+date(d.changed)),true)).join('')||(!list.length?'<div class="empty"><h2>Dit første indlæg</h2><p>Start med en kladde. Kun du kan se den i redaktionen.</p>'+add('blog')+'</div>':empty('Ingen resultater.')))+'</div>':
    docs.layout.live.groups.map(i=>{
     const g=groups()[i];
     const rows=sequence(docs.layout.live,i).filter(d=>filtered.includes(d));
-    return rows.length?'<div class="panel"><h2>'+e(g)+'</h2>'+rows.map(d=>row(d,'/ydelser/'+d.id.slice(8))).join('')+'</div>':'';
+    return rows.length?'<div class="panel"><div class="top"><h2>'+e(g)+(groupHidden(i)?' · Skjult':'')+'</h2>'+toggleButton('layout',i)+'</div>'+rows.map(d=>row(d,'/ydelser/'+d.id.slice(8),true)).join('')+'</div>':'';
    }).join('')||empty('Ingen resultater.');
  }
  $$('.filters>*').forEach(el=>el.oninput=update);update();
@@ -235,7 +245,7 @@ function homeFields(){
  section('Kontakt',field('contactTitle','Overskrift')+field('contact','Kontakttekst','area')+field('phone','Telefon')+field('email','Vist e-mail','email','Kontaktformularen er fortsat i testtilstand.'))+seo();
 }
 function priceFields(){
- return '<div data-sort="prices">'+model.rows.map((r,i)=>section('<span class="pricehead">Pris '+(i+1)+controls(i,model.rows.length,r.title||'pris')+'</span>','<div class="pair">'+Object.entries({title:'Ydelse',price:'Pris',sub:'Beskrivelse',unit:'Prisbetingelse'}).map(([k,label])=>`<label>${label}<input data-price="${i}" data-key="${k}" value="${e(r[k])}"></label>`).join('')+'</div><div class="actions"><button data-remove="'+i+'" class="danger">Fjern</button></div>')).join('')+'</div><button id="addprice">+ Tilføj pris</button>';
+ return '<div data-sort="prices">'+model.rows.map((r,i)=>section('<span class="pricehead">Pris '+(i+1)+(r.hidden?' · Skjult':'')+controls(i,model.rows.length,r.title||'pris')+'</span>','<div class="pair">'+Object.entries({title:'Ydelse',price:'Pris',sub:'Beskrivelse',unit:'Prisbetingelse'}).map(([k,label])=>`<label>${label}<input data-price="${i}" data-key="${k}" value="${e(r[k])}"></label>`).join('')+'</div><div class="actions"><button data-pricehide="'+i+'">'+(r.hidden?'Vis igen':'Skjul')+'</button><button data-remove="'+i+'" class="danger">Fjern</button></div>')).join('')+'</div><button id="addprice">+ Tilføj pris</button>';
 }
 function rich(){
  return '<div><b>Brødtekst</b><div class="tools">'+[['bold','Fed'],['italic','Kursiv'],['h2','Overskrift'],['p','Afsnit'],['insertUnorderedList','Punkter'],['createLink','Link'],['unlink','Fjern link'],['undo','Fortryd']].map(([k,label])=>'<button data-cmd="'+k+'">'+label+'</button>').join('')+'</div><div class="editor" role="textbox" aria-label="Brødtekst" aria-multiline="true" contenteditable="true">'+model.content+'</div></div>';
@@ -292,7 +302,7 @@ function updateSeo(){
 function preview(){
  const paras=t=>e(t).replaceAll('\n','<br>');
  let html='';
- if(editing.id==='prices')html=model.rows.map(r=>'<div class="row"><span>'+e(r.title)+'<small>'+e(r.sub)+'</small></span><div>'+e(r.price)+'<small>'+e(r.unit)+'</small></div></div>').join('');
+ if(editing.id==='prices')html=model.rows.filter(r=>!r.hidden).map(r=>'<div class="row"><span>'+e(r.title)+'<small>'+e(r.sub)+'</small></span><div>'+e(r.price)+'<small>'+e(r.unit)+'</small></div></div>').join('');
  else if(editing.id==='layout')html=model.groups.map(i=>'<h2>'+e(groups()[i])+'</h2>'+model.items[i].map(id=>'<p>'+e(name(docs[id]))+'</p>').join('')).join('');
  else if(editing.id==='groups')html=docs.layout.live.groups.map(i=>'<h2>'+e(model.names[i])+'</h2>').join('');
  else if(editing.id==='home')html='<h1>'+paras(model.title)+'</h1><p>'+paras(model.lead)+'</p><b>'+e(model.heroButton)+'</b>'+[0,1,2].map(i=>'<p>'+paras(model['benefit'+i])+'</p>').join('')+'<h2>'+e(model.serviceTitle)+'</h2>'+e(model.serviceButton)+'<h2>'+e(model.processTitle)+'</h2>'+[0,1,2,3].map(i=>'<h2>'+e(model['step'+i])+'</h2><p>'+paras(model['text'+i])+'</p>').join('')+e(model.confidential)+'<p>'+e(model.processButton)+'</p><h2>'+e(model.aboutTitle)+'</h2><p>'+paras(model.about)+'</p><h2>'+e(model.clientsTitle)+'</h2>'+e(model.clientsIntro)+'<p>'+paras(model.clients)+'</p><h2>'+e(model.contactTitle)+'</h2><p>'+paras(model.contact)+'</p>'+e(model.email)+' · '+e(model.phone);
@@ -318,7 +328,7 @@ function edit(doc,value){
  if(!model){main.innerHTML=back+title(head)+'<button id="versions">Gendan fra historik</button>';$('#versions').onclick=historyView;return}
  main.innerHTML=back+'<br><br>'+title(head,'','<div class="actions">'+(doc.new?'':badge(doc))+(doc.rev?'<button id="versions">Historik</button>':'')+'<button id="preview">Vis eksempel</button></div>')+
  editorFields()+'<div class="actions">'+(doc.draft&&doc.live?'<button data-save="discard">Kassér kladde</button>':'')+
- (article&&doc.live?'<button data-save="hide">Skjul fra siden</button>':'')+(article&&!doc.new?'<button class="danger" data-save="archive">Arkivér</button>':'')+'</div><br>'+
+ (article&&doc.live?(doc.live.hidden?'<button data-save="show">Vis igen</button>':'<button data-save="hide">Skjul</button>'):'')+(article&&!doc.new?'<button class="danger" data-save="archive">Arkivér</button>':'')+'</div><br>'+
  '<div class="foot"><small id="saveinfo">'+(doc.changed?'Gemt '+when(doc.changed):'Kun på staging')+'</small><button data-save="draft">Gem kladde</button><button data-save="publish" class="primary">Udgiv på staging</button></div>';
  $('#preview').onclick=preview;
  if($('#versions'))$('#versions').onclick=()=>historyView().catch(err=>notify(err.message));
@@ -357,8 +367,25 @@ main.addEventListener('input',ev=>{
  else return;
  dirty=true;$('#saveinfo').textContent='Ikke gemt';updateSeo();
 });
+async function toggleVisibility(button){
+ const {toggle:id,action,cat}=button.dataset;
+ const page=route;
+ const controls=$$('[data-toggle],[data-save]');
+ controls.forEach(b=>b.disabled=true);
+ try{
+  const saved=await request('cms','POST',{id,rev:docs[id].rev,action,value:id==='layout'?{category:Number(cat)}:undefined});
+  docs[id]=saved;
+  if(route!==page)return;
+  if($('#ordering')){
+   if(id==='layout')editing=saved;
+   $('#ordering').innerHTML=orderFields();
+  }else $('#state').dispatchEvent(new Event('input'));
+  notify(action==='hide'?'Gemt og skjult på staging':hidden(saved)?'Kategorien er stadig skjult.':'Vises igen på staging');
+ }catch(err){notify(err.message)}
+ finally{controls.forEach(b=>b.disabled=false)}
+}
 async function save(action){
- if(['archive','discard','hide'].includes(action)&&!confirm(({archive:'Flyt til arkiv og fjern fra staging?',discard:'Kassér kladden?',hide:'Fjern fra staging og behold som kladde?'})[action]))return;
+ if(['archive','discard'].includes(action)&&!confirm(({archive:'Flyt til arkiv og fjern fra staging?',discard:'Kassér kladden?',hide:'Fjern fra staging og behold som kladde?'})[action]))return;
  let id=editing.id;
  if(editing.new){
   const slug=slugify(model.slug||model.title);
@@ -370,7 +397,7 @@ async function save(action){
  const buttons=$$('[data-save]');buttons.forEach(b=>b.disabled=true);
  const page=route, snapshot=JSON.stringify(model);
  try{
-  const saved=await request('cms','POST',{id,rev:editing.rev,action,value:model});
+  const saved=await request('cms','POST',{id,rev:editing.rev,action,value:!dirty&&['hide','show'].includes(action)?undefined:model});
   docs[id]=saved;
   if(page!==route)return;
   if(JSON.stringify(model)!==snapshot){editing=saved;return notify('Nyere ændringer mangler at blive gemt.')}
@@ -385,7 +412,7 @@ async function save(action){
    edit(saved);
    window.scrollTo(0,y);
   }
-  notify(({draft:'Kladde gemt',publish:Date.parse(saved.live?.createdAt)>Date.now()?'Udgivelse planlagt':'Udgivet på staging',discard:'Kladde kasseret',hide:'Skjult på staging',archive:'Flyttet til arkiv'})[action]);
+  notify(({draft:'Kladde gemt',publish:Date.parse(saved.live?.createdAt)>Date.now()?'Udgivelse planlagt':'Udgivet på staging',discard:'Kladde kasseret',hide:'Gemt og skjult på staging',show:'Tidligere version vises igen. Kladder er stadig private.',archive:'Flyttet til arkiv'})[action]);
  }catch(err){notify(err.message)}
  finally{buttons.forEach(b=>b.disabled=false)}
 }
@@ -394,6 +421,14 @@ main.addEventListener('click',ev=>{
  if(!btn)return;
  const d=btn.dataset;
  if(d.save)return save(d.save);
+ if(d.toggle)return toggleVisibility(btn);
+ if(d.pricehide!==undefined){
+  const price=model.rows[+d.pricehide];
+  price.hidden=!price.hidden;
+  dirty=true;$('#saveinfo').textContent='Udgiv for at gemme';
+  $('#rows').innerHTML=priceFields();
+  return;
+ }
  if(d.dir){
   const list=btn.closest('[data-sort]');
   const i=[...list.children].findIndex(x=>x.contains(btn));

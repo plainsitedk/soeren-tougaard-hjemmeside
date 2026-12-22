@@ -11,7 +11,7 @@ function validate(id,v,publish,previous) {
   if(!Array.isArray(v.groups)||[...v.groups].sort().join(',')!=='0,1,2,3'||!v.groups.every(Number.isInteger)||
      !Array.isArray(v.items)||v.items.length!==4||!v.items.every(list=>Array.isArray(list)&&list.every(k=>typeof k==='string'&&k.startsWith('service/')&&valid(k)))||
      new Set(v.items.flat()).size!==v.items.flat().length)throw Error('Ugyldig rækkefølge.');
-  return {groups:v.groups,items:v.items};
+  return {groups:v.groups,items:v.items,hiddenGroups:previous?.hiddenGroups||[]};
  }
  if(id==='home'){
   const out=Object.fromEntries(Object.keys(defaults.home).map(k=>[k,text(v[k],10000)]));
@@ -20,7 +20,7 @@ function validate(id,v,publish,previous) {
  }
  if(id==='prices'){
   if(!Array.isArray(v.rows)||!v.rows.length||v.rows.length>40)throw Error('Tilføj mellem 1 og 40 priser.');
-  return {rows:v.rows.map(r=>({title:text(r.title),sub:text(r.sub,500,false),price:text(r.price),unit:text(r.unit,200,false)}))};
+  return {rows:v.rows.map(r=>({title:text(r.title),sub:text(r.sub,500,false),price:text(r.price),unit:text(r.unit,200,false),hidden:r.hidden===true}))};
  }
  if(id==='groups')return {names:defaults.groups.names.map((_,i)=>text(v.names[i],80))};
  const isPost=id.startsWith('post/');
@@ -54,14 +54,29 @@ export async function onRequest({request,env}) {
  }
  if(request.method!=='POST'||request.headers.get('Origin')!==new URL(request.url).origin||!request.headers.get('Content-Type')?.startsWith('application/json'))return response({},403);
  const {id,action,rev,value}=await request.json().catch(()=>({}))||{};
- if(typeof id!=='string'||!valid(id)||!['draft','publish','hide','discard','archive'].includes(action))return response({error:'Ugyldig handling eller adresse.'},400);
+ if(typeof id!=='string'||!valid(id)||!['draft','publish','hide','show','discard','archive'].includes(action))return response({error:'Ugyldig handling eller adresse.'},400);
  const saved=await db.prepare('SELECT * FROM content WHERE id=?').bind(id).first();
  const current=saved?parse(saved):{live:defaults[id]||null,draft:null,rev:0};
  if(current.rev!==rev||(!rev&&defaults[id]&&action==='draft'&&value?.newItem))return response({error:'Indholdet er ændret. Genindlæs siden før du gemmer.'},409);
  let {live,draft}=current;
- if(action==='hide'||action==='archive'){
+ if(action==='hide'||action==='show'){
+  const hidden=action==='hide';
+  if(id==='layout'){
+   const i=value?.category;
+   if(!Number.isInteger(i)||i<0||i>3)return response({},400);
+   const adjust=x=>({...x,hiddenGroups:[...(x.hiddenGroups||[]).filter(n=>n!==i),...(hidden?[i]:[])]});
+   live=adjust(live);
+   if(draft)draft=adjust(draft);
+  }else{
+   if(!id.includes('/')||!live)return response({},400);
+   if(value){
+    try{draft=validate(id,value,false,live)}catch(err){return response({error:err.message},400)}
+   }
+   live={...live,hidden};
+  }
+ }else if(action==='archive'){
   if(!id.includes('/'))return response({},400);
-  draft=action==='hide'?(draft||live):null;live=null;
+  draft=null;live=null;
  }else if(action==='discard')draft=null;
  else {
   let item;

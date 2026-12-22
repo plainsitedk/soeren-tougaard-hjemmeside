@@ -146,3 +146,17 @@ main>.panel label[for]{font-size:15px}
  .movers{gap:3px}
  .movers button,.grip{width:36px}
 }
+.toggle-row{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line)}
+.toggle-row .row{min-width:0;flex:1}
+.toggle{color:var(--blue);font-size:14px;padding:8px 12px;min-height:38px;flex:none}
+.sortrow .toggle{margin-left:auto}
+.sortrow .movers{margin-left:0}
+@media(max-width:650px){
+ .sortrow{display:grid;grid-template-columns:1fr auto}
+ .sortrow>span{grid-column:1/-1}
+ .sortrow .toggle{margin:0;justify-self:start}
+ .sortrow .movers{grid-column:2}
+ .toggle-row .row{display:block}
+ .toggle-row .badge{margin-top:5px}
+ .toggle-row small{overflow-wrap:anywhere}
+}
