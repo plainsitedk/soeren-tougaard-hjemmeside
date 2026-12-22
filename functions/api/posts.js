@@ -11,7 +11,7 @@ async function sha256Hex(str) {
 async function isAuthed(request, env) {
   const cookie = request.headers.get('Cookie') || '';
   const match = cookie.match(/stats_session=([a-f0-9]{64})/);
-  const expected = env.STATS_PASSWORD ? await sha256Hex(env.STATS_PASSWORD) : null;
+  const expected = env.STAGING_PASSWORD ? await sha256Hex(env.STAGING_PASSWORD) : null;
   return !!(match && expected && match[1] === expected);
 }
 
@@ -40,12 +40,12 @@ function stripHtml(html) {
 }
 
 async function getPosts(env) {
-  const raw = await env.TOUGAARD_STATS.get('blog:posts');
+  const raw = await env.TOUGAARD_STAGE.get('blog:posts');
   return raw ? JSON.parse(raw) : [];
 }
 
 async function savePosts(env, posts) {
-  await env.TOUGAARD_STATS.put('blog:posts', JSON.stringify(posts));
+  await env.TOUGAARD_STAGE.put('blog:posts', JSON.stringify(posts));
 }
 
 function json(data, status = 200) {

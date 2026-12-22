@@ -9,7 +9,7 @@ export async function onRequestGet(context) {
 
   const cookie = request.headers.get('Cookie') || '';
   const match = cookie.match(/stats_session=([a-f0-9]{64})/);
-  const expected = env.STATS_PASSWORD ? await sha256Hex(env.STATS_PASSWORD) : null;
+  const expected = env.STAGING_PASSWORD ? await sha256Hex(env.STAGING_PASSWORD) : null;
 
   if (!match || !expected || match[1] !== expected) {
     return new Response(JSON.stringify({ ok: false, error: 'unauthorized' }), {
@@ -23,14 +23,14 @@ export async function onRequestGet(context) {
   const YDELSE_SLUGS = ['kernefortaelling', 'kommunikationsstrategi', 'ledelse-krisestyring', 'digitalt-indhold', 'maerkesager', 'pressearbejde', 'hyr-kommunikator', 'indholdstjek'];
 
   const [total, indexViews, ydelserViews, refCounts, deviceCounts, hourCounts, contactSubmits, ydelseCounts] = await Promise.all([
-    env.TOUGAARD_STATS.get('views:total'),
-    env.TOUGAARD_STATS.get('views:index'),
-    env.TOUGAARD_STATS.get('views:ydelser'),
-    Promise.all(REF_BUCKETS.map((b) => env.TOUGAARD_STATS.get(`views:ref:${b}`))),
-    Promise.all(['mobile', 'desktop'].map((d) => env.TOUGAARD_STATS.get(`views:device:${d}`))),
-    Promise.all(HOUR_BUCKETS.map((h) => env.TOUGAARD_STATS.get(`views:hour:${h}`))),
-    env.TOUGAARD_STATS.get('events:contact_submit'),
-    Promise.all(YDELSE_SLUGS.map((s) => env.TOUGAARD_STATS.get(`events:ydelse:${s}`))),
+    env.TOUGAARD_STAGE.get('views:total'),
+    env.TOUGAARD_STAGE.get('views:index'),
+    env.TOUGAARD_STAGE.get('views:ydelser'),
+    Promise.all(REF_BUCKETS.map((b) => env.TOUGAARD_STAGE.get(`views:ref:${b}`))),
+    Promise.all(['mobile', 'desktop'].map((d) => env.TOUGAARD_STAGE.get(`views:device:${d}`))),
+    Promise.all(HOUR_BUCKETS.map((h) => env.TOUGAARD_STAGE.get(`views:hour:${h}`))),
+    env.TOUGAARD_STAGE.get('events:contact_submit'),
+    Promise.all(YDELSE_SLUGS.map((s) => env.TOUGAARD_STAGE.get(`events:ydelse:${s}`))),
   ]);
 
   const days = [];
@@ -40,7 +40,7 @@ export async function onRequestGet(context) {
     d.setDate(d.getDate() - i);
     days.push(d.toISOString().slice(0, 10));
   }
-  const dayCounts = await Promise.all(days.map((d) => env.TOUGAARD_STATS.get(`views:day:${d}`)));
+  const dayCounts = await Promise.all(days.map((d) => env.TOUGAARD_STAGE.get(`views:day:${d}`)));
 
   return new Response(
     JSON.stringify({

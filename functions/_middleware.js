@@ -1,13 +1,7 @@
-// Canonical host for public documents only. Leave authenticated/API requests alone.
-export function onRequest({request, next}) {
-  const url = new URL(request.url);
-  if (url.hostname !== 'www.tougaardkommunikation.dk' ||
-      !['GET', 'HEAD'].includes(request.method) ||
-      /^\/(api\/|stats(?:\.html)?$|blog-admin(?:\.html)?$)/.test(url.pathname)) {
-    return next();
-  }
-  url.hostname = 'tougaardkommunikation.dk';
-  if (url.pathname === '/index.html') url.pathname = '/';
-  if (['/ydelser.html', '/ydelser/'].includes(url.pathname)) url.pathname = '/ydelser';
-  return Response.redirect(url, 301);
+// Staging only. Apply to static HTML and dynamic pages, including errors.
+export async function onRequest({next}) {
+  const response = await next();
+  const result = new Response(response.body, response);
+  result.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  return result;
 }

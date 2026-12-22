@@ -14,7 +14,7 @@ export async function onRequestPost(context) {
     body = {};
   }
 
-  if (!env.STATS_PASSWORD || !body.password || body.password !== env.STATS_PASSWORD) {
+  if (!env.STAGING_PASSWORD || !body.password || body.password !== env.STAGING_PASSWORD) {
     return new Response(JSON.stringify({ ok: false }), {
       status: 401,
       headers: { 'Content-Type': 'application/json' },
@@ -23,7 +23,7 @@ export async function onRequestPost(context) {
 
   // Session token is derived purely from the server-side secret (not sent by the client),
   // so it can be recomputed and verified by /api/stats without any separate session store.
-  const token = await sha256Hex(env.STATS_PASSWORD);
+  const token = await sha256Hex(env.STAGING_PASSWORD);
   const headers = new Headers({ 'Content-Type': 'application/json' });
   headers.append(
     'Set-Cookie',
