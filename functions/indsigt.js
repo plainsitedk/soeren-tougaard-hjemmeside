@@ -2,6 +2,11 @@ import {published, posts as blog} from './_content.js';
 import { escapeHtml, formatDateDa, renderPage } from './_lib.js';
 
 export async function onRequestGet({ env,request }) {
+  const url = new URL(request.url);
+  if (url.pathname.endsWith('/')) {
+    url.pathname = url.pathname.replace(/\/+$/, '');
+    return Response.redirect(url, 308);
+  }
   const data=await published(env,request);
   const posts=blog(data);
 
@@ -41,7 +46,15 @@ export async function onRequestGet({ env,request }) {
 
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
+    '@type': ['CollectionPage', 'Blog'],
+    '@id': 'https://tougaardkommunikation.dk/indsigt#blog',
+    inLanguage: 'da-DK',
+    blogPost: posts.map(post => ({
+      '@type': 'BlogPosting',
+      '@id': 'https://tougaardkommunikation.dk/indsigt/' + post.slug + '#article',
+      headline: post.title,
+      url: 'https://tougaardkommunikation.dk/indsigt/' + post.slug
+    })),
     name: 'Indsigt – Tougaard Kommunikation',
     url: 'https://tougaardkommunikation.dk/indsigt',
   };

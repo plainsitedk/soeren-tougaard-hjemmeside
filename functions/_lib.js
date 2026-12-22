@@ -63,11 +63,11 @@ export function renderPage({ title, description, canonical, bodyHtml, jsonLd, ex
 <meta name="description" content="${escapeHtml(description)}" />
 <meta name="theme-color" content="#F7F8F2" />
 <link rel="canonical" href="${canonical}" />
-<meta property="og:type" content="website" />
+<meta property="og:type" content="${jsonLd?.['@type'] === 'BlogPosting' ? 'article' : 'website'}" />
 <meta property="og:url" content="${canonical}" />
 <meta property="og:title" content="${escapeHtml(title)}" />
 <meta property="og:description" content="${escapeHtml(description)}" />
-<meta property="og:image" content="https://tougaardkommunikation.dk/images/portraet.jpg" />
+<meta property="og:image" content="${escapeHtml(jsonLd?.image || 'https://tougaardkommunikation.dk/images/portraet.jpg')}" />
 <meta property="og:locale" content="da_DK" />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23163CC4'/%3E%3Ccircle cx='72' cy='68' r='9' fill='%23F7F8F2'/%3E%3Ctext x='30' y='68' font-family='Georgia,serif' font-size='58' fill='%23F7F8F2'%3ET%3C/text%3E%3C/svg%3E" />

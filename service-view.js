@@ -136,7 +136,7 @@
     }
     const page = routes[slug];
     document.title = page.title;
-    document.querySelector('meta[name=robots]').content = page.draft ? 'noindex,follow' : 'index,follow';
+    document.querySelector('meta[name=robots]').content = page.draft ? 'noindex,follow' : 'max-image-preview:large';
     document.querySelector('link[rel=canonical]').href = page.url;
     document.querySelector('meta[name=description]').content = page.description;
     for (const key of ['title','description','url']) {

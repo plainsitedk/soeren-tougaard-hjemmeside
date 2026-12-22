@@ -30,6 +30,11 @@ function notFound() {
 }
 
 export async function onRequestGet({ env, params,request }) {
+  const url = new URL(request.url);
+  if (url.pathname.endsWith('/')) {
+    url.pathname = url.pathname.replace(/\/+$/, '');
+    return Response.redirect(url, 308);
+  }
   const data=await published(env,request);
   const posts=articles(data);
   const post = posts.find((p) => p.slug === params.slug);
@@ -54,8 +59,12 @@ export async function onRequestGet({ env, params,request }) {
     datePublished: post.createdAt,
     dateModified: post.updatedAt,
     url: canonical,
-    author: { '@type': 'Person', name: 'Søren Tougaard' },
-    publisher: { '@type': 'Organization', name: 'Tougaard Kommunikation' },
+    '@id': canonical + '#article',
+    mainEntityOfPage: canonical,
+    inLanguage: 'da-DK',
+    isPartOf: { '@id': 'https://tougaardkommunikation.dk/indsigt#blog' },
+    author: { '@type': 'Person', '@id': 'https://tougaardkommunikation.dk/#soeren-tougaard', name: 'Søren Tougaard' },
+    publisher: { '@type': 'Organization', '@id': 'https://tougaardkommunikation.dk/#virksomhed', name: 'Tougaard Kommunikation' },
   };
 
   const html = renderPage({
