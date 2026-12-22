@@ -1,0 +1,29 @@
+// The public sitemap includes article URLs only after publication.
+fetch('/sitemap.xml')
+  .then(response => response.ok ? response.text() : '')
+  .then(xml => {
+    if (xml.includes('/indsigt/')) document.documentElement.classList.add('has-posts');
+  })
+  .catch(() => {});
+
+const toggle = document.getElementById('menuToggle');
+const menu = document.getElementById('mobileMenu');
+function closeMenu() {
+  menu.classList.remove('open');
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.textContent = '☰';
+}
+document.addEventListener('click', event => {
+  if (menu.classList.contains('open') && !toggle.contains(event.target)) closeMenu();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && menu.classList.contains('open')) {
+    closeMenu();
+    toggle.focus();
+  }
+});
+toggle.addEventListener('click', () => {
+  const open = menu.classList.toggle('open');
+  toggle.setAttribute('aria-expanded', String(open));
+  toggle.textContent = open ? '✕' : '☰';
+});
