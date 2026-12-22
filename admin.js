@@ -77,7 +77,7 @@ const records=kind=>Object.values(docs).filter(d=>d.id.startsWith(kind+'/')&&cur
 const date=t=>t?new Date(t).toLocaleDateString('da-DK',{day:'numeric',month:'short',year:'numeric'}):'';
 const when=t=>date(t)+' kl. '+new Date(t).toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'});
 const visible=d=>d.live&&!d.live.placeholder&&!(Date.parse(d.live.createdAt)>Date.now());
-const name=d=>nav[d.id]||current(d)?.title||d.id.split('/').pop();
+const name=d=>d.id==='layout'?'Rækkefølge':nav[d.id]||current(d)?.title||d.id.split('/').pop();
 function badge(d){
  const [style,label]=!current(d)?['grey','Arkiveret']:d.draft?[ '',visible(d)?'Med kladde':'Kladde']:d.live.placeholder?['','Mangler tekst']:visible(d)?['green','Udgivet']:['grey','Planlagt'];
  return '<span class="badge '+style+'">'+label+'</span>';
@@ -117,18 +117,89 @@ function statistics(){
 function options(arr,value){
  return arr.map(([k,v])=>`<option value="${e(k)}" ${String(k)===String(value)?'selected':''}>${e(v)}</option>`).join('');
 }
+function sequence(layout,i){
+ const ranks=new Map(layout.items[i].map((id,n)=>[id,n]));
+ return records('service').filter(d=>current(d).group===i).sort((a,b)=>
+   (ranks.get(a.id)??Infinity)-(ranks.get(b.id)??Infinity)||
+   current(a).order-current(b).order||name(a).localeCompare(name(b),'da'));
+}
+function controls(i,n,label){
+ return `<div class="movers"><span class="grip" aria-hidden="true" title="Træk for at flytte">⠿</span>
+ <button data-dir="-1" aria-label="Flyt ${e(label)} op" ${i===0?'disabled':''}>↑</button>
+ <button data-dir="1" aria-label="Flyt ${e(label)} ned" ${i===n-1?'disabled':''}>↓</button></div>`;
+}
+function sortable(key,items){
+ return '<div data-sort="'+key+'">'+items.map((t,i)=>'<div class="sortrow"><span>'+e(t)+'</span>'+controls(i,items.length,t)+'</div>').join('')+'</div>';
+}
+function orderFields(){
+ const names=groups();
+ return '<div class="panel"><h2>Kategorier</h2><p>Træk i håndtaget eller brug pilene. Udgiv for at opdatere forsiden og ydelsessiden.</p>'+sortable('groups',model.groups.map(i=>names[i]))+'</div>'+
+ model.groups.map(i=>'<div class="panel"><h2>'+e(names[i])+'</h2>'+sortable(i,model.items[i].map(id=>name(docs[id])))+'</div>').join('');
+}
+function move(list,from,to){
+ if(from===to||to<0||to>=list.children.length)return;
+ const key=list.dataset.sort;
+ const items=key==='prices'?model.rows:key==='groups'?model.groups:model.items[+key];
+ items.splice(to,0,items.splice(from,1)[0]);
+ dirty=true;
+ $('#saveinfo').textContent='Ikke gemt';
+ const dest=list.children[to].getBoundingClientRect().top;
+ if(key==='prices')$('#rows').innerHTML=priceFields();
+ else $('#ordering').innerHTML=orderFields();
+ const moved=$('[data-sort="'+key+'"]').children[to];
+ const focus=moved.querySelector('[data-dir="'+(from>to?-1:1)+'"]:not(:disabled)')||moved.querySelector('[data-dir]:not(:disabled)');
+ focus?.focus({preventScroll:true});
+ window.scrollBy(0,moved.getBoundingClientRect().top-dest);
+ moved.scrollIntoView({block:'nearest'});
+ moved.classList.add('placed');
+}
+main.addEventListener('pointerdown',ev=>{
+ const grip=ev.target.closest('.grip');
+ if(!grip||ev.button!==0)return;
+ const list=grip.closest('[data-sort]'),rows=[...list.children],row=rows.find(r=>r.contains(grip));
+ const from=rows.indexOf(row),start=ev.clientY+scrollY;
+ let to=from,y=ev.clientY,frame;
+ const boxes=rows.map(r=>r.getBoundingClientRect());
+ const centers=boxes.map(b=>b.top+b.height/2+scrollY);
+ ev.preventDefault();
+ grip.setPointerCapture(ev.pointerId);
+ row.classList.add('dragging');
+ function draw(){
+  const delta=y+scrollY-start;
+  row.style.transform='translateY('+delta+'px)';
+  rows[to].classList.remove('before','after');
+  to=from;
+  for(let i=0;i<rows.length;i++){
+   if(i<from&&centers[from]+delta<centers[i]){to=i;break}
+   if(i>from&&centers[from]+delta>centers[i])to=i;
+  }
+  if(to!==from)rows[to].classList.add(to<from?'before':'after');
+  const speed=y<58?-10:y>innerHeight-100?10:0;
+  if(speed){window.scrollBy(0,speed);frame=requestAnimationFrame(draw)}
+ }
+ grip.onpointermove=event=>{y=event.clientY;cancelAnimationFrame(frame);draw()};
+ function done(event){
+  cancelAnimationFrame(frame);
+  grip.onpointermove=grip.onpointerup=grip.onlostpointercapture=null;
+  row.classList.remove('dragging');row.style.transform='';
+  rows[to].classList.remove('before','after');
+  if(event.type==='pointerup')move(list,from,to);
+ }
+ grip.onpointerup=grip.onlostpointercapture=done;
+});
 function listing(kind){
  const blog=kind==='post',id=blog?'blog':'ydelser';
  const list=records(kind);
- main.innerHTML=title(blog?'Blog':'Ydelser',blog?'Skriv, planlæg og udgiv indlæg under Indsigt.':'Redigér underpunkterne i de fire kategorier.',add(id))+
- '<div class="filters"><input aria-label="Søg" id="search" placeholder="Søg efter titel"><select aria-label="Kategori" id="filter"><option value="">Alle kategorier</option>'+options(groups().map((g,i)=>[i,g]),'')+'</select><select id="state" aria-label="Status"><option value="">Alle statusser</option><option value="live">Udgivet</option><option value="draft">Kladder</option><option value="missing">Mangler tekst</option><option value="planned">Planlagt</option></select></div><section id="results"></section>';
+ main.innerHTML=title(blog?'Blog':'Ydelser',blog?'Skriv, planlæg og udgiv indlæg under Indsigt.':'Redigér underpunkterne i de fire kategorier.',blog?add(id):'<div class="actions"><a href="#layout" class="button">↕ Rækkefølge</a>'+add(id)+'</div>')+
+ '<div class="filters"><input aria-label="Søg" id="search" placeholder="Søg efter titel"><select aria-label="Kategori" id="filter"><option value="">Alle kategorier</option>'+options(docs.layout.live.groups.map(i=>[i,groups()[i]]),'')+'</select><select id="state" aria-label="Status"><option value="">Alle statusser</option><option value="live">Udgivet</option><option value="draft">Kladder</option><option value="missing">Mangler tekst</option><option value="planned">Planlagt</option></select></div><section id="results"></section>';
  function update(){
   const query=$('#search').value.toLowerCase(),state=$('#state').value,group=$('#filter').value;
   const filtered=list.filter(d=>name(d).toLowerCase().includes(query)&&(!group||current(d).group===Number(group))&&(!state||({live:visible(d),draft:d.draft,missing:d.live?.placeholder,planned:Date.parse(d.live?.createdAt)>Date.now()})[state]));
   $('#results').innerHTML=blog?
    '<div class="panel">'+(filtered.sort((a,b)=>b.changed.localeCompare(a.changed)).map(d=>row(d,groups()[current(d).group]+' · '+(current(d).createdAt?when(current(d).createdAt):'Gemt '+date(d.changed)))).join('')||(!list.length?'<div class="empty"><h2>Dit første indlæg</h2><p>Start med en kladde. Kun du kan se den i redaktionen.</p>'+add('blog')+'</div>':empty('Ingen resultater.')))+'</div>':
-   groups().map((g,i)=>{
-    const rows=filtered.filter(d=>current(d).group===i).sort((a,b)=>current(a).order-current(b).order);
+   docs.layout.live.groups.map(i=>{
+    const g=groups()[i];
+    const rows=sequence(docs.layout.live,i).filter(d=>filtered.includes(d));
     return rows.length?'<div class="panel"><h2>'+e(g)+'</h2>'+rows.map(d=>row(d,'/ydelser/'+d.id.slice(8))).join('')+'</div>':'';
    }).join('')||empty('Ingen resultater.');
  }
@@ -164,7 +235,7 @@ function homeFields(){
  section('Kontakt',field('contactTitle','Overskrift')+field('contact','Kontakttekst','area')+field('phone','Telefon')+field('email','Vist e-mail','email','Kontaktformularen er fortsat i testtilstand.'))+seo();
 }
 function priceFields(){
- return model.rows.map((r,i)=>section('Pris '+(i+1),'<div class="pair">'+Object.entries({title:'Ydelse',price:'Pris',sub:'Beskrivelse',unit:'Prisbetingelse'}).map(([k,label])=>`<label>${label}<input data-price="${i}" data-key="${k}" value="${e(r[k])}"></label>`).join('')+'</div><div class="actions"><button data-move="'+i+'" title="Flyt op">↑ Flyt op</button><button data-remove="'+i+'" class="danger">Fjern</button></div>')).join('')+'<button id="addprice">+ Tilføj pris</button>';
+ return '<div data-sort="prices">'+model.rows.map((r,i)=>section('<span class="pricehead">Pris '+(i+1)+controls(i,model.rows.length,r.title||'pris')+'</span>','<div class="pair">'+Object.entries({title:'Ydelse',price:'Pris',sub:'Beskrivelse',unit:'Prisbetingelse'}).map(([k,label])=>`<label>${label}<input data-price="${i}" data-key="${k}" value="${e(r[k])}"></label>`).join('')+'</div><div class="actions"><button data-remove="'+i+'" class="danger">Fjern</button></div>')).join('')+'</div><button id="addprice">+ Tilføj pris</button>';
 }
 function rich(){
  return '<div><b>Brødtekst</b><div class="tools">'+[['bold','Fed'],['italic','Kursiv'],['h2','Overskrift'],['p','Afsnit'],['insertUnorderedList','Punkter'],['createLink','Link'],['unlink','Fjern link'],['undo','Fortryd']].map(([k,label])=>'<button data-cmd="'+k+'">'+label+'</button>').join('')+'</div><div class="editor" role="textbox" aria-label="Brødtekst" aria-multiline="true" contenteditable="true">'+model.content+'</div></div>';
@@ -172,16 +243,17 @@ function rich(){
 function editorFields(){
  if(editing.id==='home')return homeFields();
  if(editing.id==='prices')return '<div id="rows">'+priceFields()+'</div><br>';
- if(editing.id==='groups')return section('Navne på kategorier',model.names.map((n,i)=>'<label>Kategori '+(i+1)+'<input data-group="'+i+'" value="'+e(n)+'"></label>').join(''));
+ if(editing.id==='layout')return '<div id="ordering">'+orderFields()+'</div>';
+ if(editing.id==='groups')return '<p class="top"><a href="#layout">↕ Skift rækkefølge</a></p>'+section('Navne på kategorier',docs.layout.live.groups.map((i,pos)=>'<label>Kategori '+(pos+1)+'<input data-group="'+i+'" value="'+e(model.names[i])+'"></label>').join(''));
  const blog=editing.id.startsWith('post/');
  const prefix=blog?'/indsigt/':'/ydelser/';
  return section(blog?'Indlæg':'Ydelse',field('title','Overskrift')+(blog?'':field('label','Navn i menuen'))+
   (editing.new?field('slug','Webadresse','text',prefix+' … · Låses ved første gemning.'):'<small>'+prefix+e(editing.id.split('/')[1])+'</small>')+
   (blog?field('excerpt','Kort introduktion','area','Vises på blogoversigten.'): '')+rich())+
- section('Placering',select('group','Kategori',groups().map((g,i)=>[i,g]))+
+ section('Placering',select('group','Kategori',docs.layout.live.groups.map(i=>[i,groups()[i]]))+
  (blog?select('related','Relateret ydelse',[['','Ingen'],...records('service').filter(visible).map(d=>[d.id.slice(8),d.live.title])])+
  '<label>Udgivelsesdato<input type="datetime-local" id="publishdate" value="'+localTime(model.createdAt)+'"><small>Lad feltet stå tomt for at udgive nu. Vælg et fremtidigt tidspunkt for at planlægge.</small></label>':
- field('order','Rækkefølge','number','Laveste tal vises først. Første placering er 0.')))+
+ '<small>Du kan flytte ydelsen under Ydelser → Rækkefølge.</small>'))+
  (blog?section('Artikelbillede','<div id="cover"></div><label>Vælg billede<input type="file" id="upload" accept="image/png,image/jpeg,image/webp"></label>'+field('alt','Beskriv billedet (alt-tekst)')):'')+seo();
 }
 function cover(){
@@ -221,7 +293,8 @@ function preview(){
  const paras=t=>e(t).replaceAll('\n','<br>');
  let html='';
  if(editing.id==='prices')html=model.rows.map(r=>'<div class="row"><span>'+e(r.title)+'<small>'+e(r.sub)+'</small></span><div>'+e(r.price)+'<small>'+e(r.unit)+'</small></div></div>').join('');
- else if(editing.id==='groups')html=model.names.map(t=>'<h2>'+e(t)+'</h2>').join('');
+ else if(editing.id==='layout')html=model.groups.map(i=>'<h2>'+e(groups()[i])+'</h2>'+model.items[i].map(id=>'<p>'+e(name(docs[id]))+'</p>').join('')).join('');
+ else if(editing.id==='groups')html=docs.layout.live.groups.map(i=>'<h2>'+e(model.names[i])+'</h2>').join('');
  else if(editing.id==='home')html='<h1>'+paras(model.title)+'</h1><p>'+paras(model.lead)+'</p><b>'+e(model.heroButton)+'</b>'+[0,1,2].map(i=>'<p>'+paras(model['benefit'+i])+'</p>').join('')+'<h2>'+e(model.serviceTitle)+'</h2>'+e(model.serviceButton)+'<h2>'+e(model.processTitle)+'</h2>'+[0,1,2,3].map(i=>'<h2>'+e(model['step'+i])+'</h2><p>'+paras(model['text'+i])+'</p>').join('')+e(model.confidential)+'<p>'+e(model.processButton)+'</p><h2>'+e(model.aboutTitle)+'</h2><p>'+paras(model.about)+'</p><h2>'+e(model.clientsTitle)+'</h2>'+e(model.clientsIntro)+'<p>'+paras(model.clients)+'</p><h2>'+e(model.contactTitle)+'</h2><p>'+paras(model.contact)+'</p>'+e(model.email)+' · '+e(model.phone);
  else html='<small>'+e(groups()[model.group])+'</small><h1>'+e(model.title)+'</h1>'+(model.image?'<img src="'+e(model.image)+'" alt="'+e(model.alt)+'">':'')+model.content;
  modal('Forhåndsvisning','<div class="preview">'+html+'</div>');
@@ -237,8 +310,9 @@ async function historyView(){
 }
 function edit(doc,value){
  editing=doc;model=structuredClone(value||current(doc));
+ if(doc.id==='layout')model.items=groups().map((_,i)=>sequence(model,i).map(d=>d.id));
  const article=doc.id.includes('/'),blog=doc.id.startsWith('post/');
- const link=article?(blog?'blog':'ydelser'):'overblik';
+ const link=doc.id==='layout'?'ydelser':article?(blog?'blog':'ydelser'):'overblik';
  const back='<a href="#'+link+'">← '+nav[link]+'</a>';
  const head=doc.new?(blog?'Nyt indlæg':'Ny ydelse'):name(doc);
  if(!model){main.innerHTML=back+title(head)+'<button id="versions">Gendan fra historik</button>';$('#versions').onclick=historyView;return}
@@ -320,10 +394,14 @@ main.addEventListener('click',ev=>{
  if(!btn)return;
  const d=btn.dataset;
  if(d.save)return save(d.save);
+ if(d.dir){
+  const list=btn.closest('[data-sort]');
+  const i=[...list.children].findIndex(x=>x.contains(btn));
+  return move(list,i,i+Number(d.dir));
+ }
  if(!$('#rows'))return;
  if(btn.id==='addprice')model.rows.push({title:'',price:'',unit:'',sub:''});
  else if(d.remove!==undefined){if(!confirm('Fjern denne pris?'))return;model.rows.splice(+d.remove,1)}
- else if(+d.move>0){const i=+d.move;model.rows.splice(i-1,0,model.rows.splice(i,1)[0])}
  else return;
  dirty=true;$('#rows').innerHTML=priceFields();
 });
@@ -331,12 +409,12 @@ function render(){
  dirty=false;editing=null;model=null;
  route=location.hash||'#overblik';
  const [page,slug]=route.slice(1).split('/');
- $('#crumb').textContent=nav[page]||nav.overblik;
+ $('#crumb').textContent=page==='layout'?'Rækkefølge':nav[page]||nav.overblik;
  $$('.active').forEach(el=>el.classList.remove('active'));
- $$('nav a').find(a=>a.hash==='#'+page)?.classList.add('active');
+ $$('nav a').find(a=>a.hash==='#'+(page==='layout'?'ydelser':page))?.classList.add('active');
  if(page==='statistik')statistics();
  else if(page==='arkiv')archive();
- else if(['home','prices','groups'].includes(page))edit(docs[page]);
+ else if(['home','prices','groups','layout'].includes(page))edit(docs[page]);
  else if(page==='blog'||page==='ydelser'){
   const kind=page==='blog'?'post':'service';
   if(slug==='+')edit({new:true,id:kind+'/+',rev:0},{title:'',content:'',slug:'',label:'',group:0,order:records(kind).length,seo:'',description:'',excerpt:'',image:'',alt:'',related:'',createdAt:''});

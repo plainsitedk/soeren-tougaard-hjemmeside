@@ -105,3 +105,4 @@ groups.forEach(([,keys],group)=>keys.forEach((slug,order)=>{
   content:item?.body.split('<div class="ydelse-cta">')[0].trim()||'',placeholder:!item
  };
 }));
+defaults.layout={groups:groups.map((_,i)=>i),items:groups.map(([,keys])=>keys.map(k=>'service/'+k))};

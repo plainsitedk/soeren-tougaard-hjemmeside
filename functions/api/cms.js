@@ -1,12 +1,18 @@
 import {defaults} from '../_defaults.js';
 import {authed,response,clean} from '../_content.js';
 const parse=row=>({...row,live:JSON.parse(row.live),draft:JSON.parse(row.draft)});
-const valid=id=>/^(home|prices|groups|(?:service|post)\/[a-z0-9][a-z0-9-]{0,79})$/.test(id);
+const valid=id=>/^(home|prices|groups|layout|(?:service|post)\/[a-z0-9][a-z0-9-]{0,79})$/.test(id);
 function text(t,max=200,required=true){
  if(typeof t!=='string'||t.length>max||(required&&!t.trim()))throw Error('Tjek felterne. Udfyld alle påkrævede felter og forkort eventuelt teksten.');
  return t.trim();
 }
 function validate(id,v,publish,previous) {
+ if(id==='layout'){
+  if(!Array.isArray(v.groups)||[...v.groups].sort().join(',')!=='0,1,2,3'||!v.groups.every(Number.isInteger)||
+     !Array.isArray(v.items)||v.items.length!==4||!v.items.every(list=>Array.isArray(list)&&list.every(k=>typeof k==='string'&&k.startsWith('service/')&&valid(k)))||
+     new Set(v.items.flat()).size!==v.items.flat().length)throw Error('Ugyldig rækkefølge.');
+  return {groups:v.groups,items:v.items};
+ }
  if(id==='home'){
   const out=Object.fromEntries(Object.keys(defaults.home).map(k=>[k,text(v[k],10000)]));
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(out.email)||!/^\+?[\d ]{8,20}$/.test(out.phone))throw Error('Tjek telefonnummer og e-mail.');

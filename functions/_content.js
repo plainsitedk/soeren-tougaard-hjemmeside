@@ -23,7 +23,12 @@ export async function published(env) {
 }
 export function catalog(data) {
  const all=Object.entries(data).filter(([id])=>id.startsWith('service/')).map(([id,item])=>({...item,slug:id.slice(8)})).sort((a,b)=>a.order-b.order||a.title.localeCompare(b.title,'da'));
- const groups=data.groups.names.map((name,i)=>[name,all.filter(x=>x.group===i).map(x=>x.slug)]).filter(g=>g[1].length);
+ const groups=data.layout.groups.map(i=>{
+   const rank=new Map(data.layout.items[i].map((id,n)=>[id.slice(8),n]));
+   const slugs=all.filter(x=>x.group===i).map(x=>x.slug)
+    .sort((a,b)=>(rank.get(a)??Infinity)-(rank.get(b)??Infinity));
+   return [data.groups.names[i],slugs];
+ }).filter(g=>g[1].length);
  return {all,groups};
 }
 export function posts(data){

@@ -124,3 +124,25 @@ main>h1,.top h1{overflow-wrap:anywhere}
 .editor div{margin-bottom:8px}
 .editor blockquote,.preview blockquote{margin:18px 0;padding-left:16px;border-left:3px solid var(--blue)}
 main>.panel label[for]{font-size:15px}
+.sortrow,.movers,.pricehead{display:flex;align-items:center;gap:8px}
+.sortrow,.pricehead{justify-content:space-between}
+.sortrow{background:white;border-top:1px solid var(--line);font-size:16px;font-weight:550;padding:9px 0;overflow-wrap:anywhere}
+.panel>[data-sort]{margin-top:18px}
+#ordering h2+p{margin-top:8px}
+.movers{flex:none;gap:5px}
+.movers button,.grip{height:40px;width:40px;font-size:19px;padding:0;min-height:0}
+.movers button:disabled{opacity:.3;cursor:default}
+.grip{display:grid;place-items:center;cursor:grab;color:var(--grey);user-select:none;touch-action:none;font-size:25px}
+.dragging{z-index:3;position:relative;box-shadow:0 6px 25px #163cc428;opacity:.92}
+.dragging .grip{cursor:grabbing}
+.before{box-shadow:0 -3px var(--blue)}
+.after{box-shadow:0 3px var(--blue)}
+.placed{animation:move 1s ease-out}
+@keyframes move{from{background:var(--wash)}}
+@media(max-width:600px){.sortrow{font-size:15px;flex-wrap:wrap}.movers{margin-left:auto}.pricehead{font-size:18px}}
+@media(max-width:600px){
+ .sortrow{flex-wrap:nowrap}
+ .sortrow>span{min-width:0}
+ .movers{gap:3px}
+ .movers button,.grip{width:36px}
+}
