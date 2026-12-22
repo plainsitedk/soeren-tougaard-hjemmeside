@@ -1,8 +1,8 @@
 import {published, posts as blog} from './_content.js';
 import { escapeHtml, formatDateDa, renderPage } from './_lib.js';
 
-export async function onRequestGet({ env }) {
-  const data=await published(env);
+export async function onRequestGet({ env,request }) {
+  const data=await published(env,request);
   const posts=blog(data);
 
   const listCss = `<style>

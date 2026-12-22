@@ -92,7 +92,7 @@ export async function onRequest({request,next,env}){
  const url=new URL(request.url);
  let response=await next();
  const home=url.pathname==='/'&&request.method==='GET'&&response.ok;
- if(home)response=homepage(response,await published(env));
+ if(home)response=homepage(response,await published(env,request));
  const result=new Response(response.body,response);
  result.headers.set('X-Robots-Tag','noindex, nofollow');
  if(home||url.pathname.startsWith('/api/')||url.pathname.startsWith('/admin')||url.pathname.startsWith('/ydelser')||url.pathname.startsWith('/indsigt')||url.pathname==='/sitemap.xml'){

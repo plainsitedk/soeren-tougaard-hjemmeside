@@ -1,5 +1,15 @@
 // The public sitemap includes article URLs only after publication.
-fetch('/sitemap.xml')
+const version = new URL(location.href).searchParams.get('version');
+if (version) {
+ document.addEventListener('click',event=>{
+  const link=event.target.closest('a[href^="/"]');
+  if(!link||link.origin!==location.origin)return;
+  const target=new URL(link.href);
+  target.searchParams.set('version',version);
+  link.href=target.href;
+ },true);
+}
+fetch('/sitemap.xml'+(version?'?version='+encodeURIComponent(version):''))
   .then(response => response.ok ? response.text() : '')
   .then(xml => {
     if (xml.includes('/indsigt/')) document.documentElement.classList.add('has-posts');

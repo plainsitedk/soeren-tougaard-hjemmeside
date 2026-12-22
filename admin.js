@@ -3,6 +3,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const main=$('main'), dialog=$('dialog');
 const e=(value='')=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const paths={
+ udgiv:'M12 16V3m-6 6 6-6 6 6M4 15v6h16v-6',
  overblik:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
  statistik:'M4 20V10m8 10V4m8 16v-7',
  blog:'M4 20l5-1L21 7l-4-4L5 15z M14 6l4 4 M13 21h8',
@@ -14,7 +15,7 @@ const paths={
  next:'M9 5l7 7-7 7', plus:'M12 4v16M4 12h16',arkiv:'M3 4h18v5H3z M5 9v12h14V9 M10 13h4'
 };
 const icon=k=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
-const nav={overblik:'Overblik',statistik:'Statistik',blog:'Blog',ydelser:'Ydelser',groups:'Kategorier',home:'Forside',prices:'Priser',arkiv:'Arkiv'};
+const nav={overblik:'Overblik',statistik:'Statistik',blog:'Blog',ydelser:'Ydelser',groups:'Kategorier',home:'Forside',prices:'Priser',arkiv:'Arkiv',udgiv:'Udgiv til live'};
 for(const el of $$('.brand'))el.append($('#logo').content.cloneNode(true));
 $('nav').innerHTML=Object.entries(nav).map(([id,name])=>(id==='blog'?'<small>Indhold</small>':'')+`<a href="#${id}">${icon(id)}${name}</a>`).join('');
 $('#logout').innerHTML=icon('exit');
@@ -440,6 +441,70 @@ main.addEventListener('click',ev=>{
  else return;
  dirty=true;$('#rows').innerHTML=priceFields();
 });
+const releaseLabels={home:'Forside',groups:'Kategorier',layout:'Rækkefølge',prices:'Priser',title:'Overskrift',label:'Menunavn',content:'Brødtekst',seo:'SEO-titel',description:'Metabeskrivelse',excerpt:'Introduktion',names:'Navne',items:'Underpunkter',rows:'Prisrækker',order:'Placering',group:'Kategori',lead:'Introduktion',about:'Om mig',clients:'Tidligere kunder',image:'Billede',alt:'Billedbeskrivelse',createdAt:'Udgivelsesdato',contact:'Kontakt',related:'Relateret ydelse',phone:'Telefon',email:'E-mail',hiddenGroups:'Skjulte kategorier'};
+function releaseText(key,value){
+ if(value==null)return '—';
+ if(key==='content'){
+  const template=document.createElement('template');
+  template.innerHTML=value.replace(/<\/(p|li|h2|h3|div)>|<br\s*\/?>/gi,'\n');
+  return e(template.content.textContent.trim());
+ }
+ if(key==='rows')return e(value.map(r=>[r.title,r.sub,r.price,r.unit].filter(Boolean).join(' · ')).join('\n'));
+ if(key==='group')return e(groups()[value]);
+ if(['groups','hiddenGroups'].includes(key))return e(value.map(i=>groups()[i]).join(' · ')||'—');
+ if(key==='items')return e(value.map(list=>list.map(id=>docs[id]?name(docs[id]):id).join(' → ')).join('\n'));
+ if(key==='createdAt')return e(when(value));
+ return e(Array.isArray(value)?value.join('\n'):value);
+}
+function releaseChange({id,before,after}){
+ const label=releaseLabels[id]||after?.title||before.title;
+ const kind=id.startsWith('service/')?'Ydelse':id.startsWith('post/')?'Indlæg':'Side';
+ const keys=[...new Set([...Object.keys(before||{}),...Object.keys(after||{})])].filter(k=>k!=='updatedAt'&&JSON.stringify(before?.[k])!==JSON.stringify(after?.[k]));
+ return `<details class="change"><summary><span>${kind} · ${e(label)}</span><span class="badge ${after?'green':''}">${!after?'Fjernes':before?'Ændret':'Ny'}</span></summary>
+ ${keys.map(k=>'<h3>'+e(releaseLabels[k]||k)+'</h3><div class="pair">'+[before,after].map((obj,i)=>'<div><small>'+(i?'Efter':'Før')+'</small><p>'+releaseText(k,obj?.[k])+'</p></div>').join('')+'</div>').join('')}</details>`;
+}
+async function releases(restore=0){
+ const path='release'+(restore?'?restore='+restore:'');
+ const start=route;
+ main.innerHTML=title('Udgiv til live','Henter ændringer…');
+ try{
+  const data=await request(path);
+  if(start!==route)return;
+  const {live,version,changes,history,problems,skipped,drafts,fingerprint}=data;
+  const target=live?'tougaardkommunikation.dk':'testkopien';
+  const action=restore?'Gendan version '+restore:live?'Udgiv til live':'Test udgivelse';
+  const blocked=problems.length||!changes.length;
+  main.innerHTML=title(restore?'Gendan version '+restore:'Udgiv til live',live?'Kun indhold sendes til tougaardkommunikation.dk. Design og kode ændres ikke.':'Testtilstand. Udgivelse og gendannelse sker på en isoleret kopi. Domænet ændres ikke.',
+    '<button id="review">'+(restore?'Tilbage til oversigt':'Opdatér oversigt')+'</button>')+
+   '<div class="panel"><div class="top"><h2>'+(version?'Aktuel version '+version:'Første udgivelse')+'</h2><span class="badge">'+(live?'Live':'Testtilstand')+'</span></div>'+
+   (restore?'<p>Den valgte version gemmes som en ny udgivelse. Indhold på staging ændres ikke.</p>':
+    '<p>'+drafts+' private kladder holdes udenfor. Skjult indhold fjernes fra målsiden. Planlagte indlæg vises først på den valgte dato.</p>'+
+    (skipped.length?'<details class="warning"><summary>'+skipped.length+' ufærdige elementer udelades</summary>'+e(skipped.join(' · '))+'</details>':''))+
+   problems.map(t=>'<p class="danger">'+e(t)+'</p>').join('')+'</div>'+
+   '<section class="panel"><div class="top"><h2>Ændringer ('+changes.length+')</h2><a href="/" target="_blank" rel="noopener">Se staging ↗</a></div>'+
+   (changes.map(releaseChange).join('')||empty('Ingen ændringer at udgive.'))+'</section>'+
+   '<div class="panel"><h2>Tidligere udgivelser</h2>'+ (history.map(r=>'<div class="row"><span>Version '+r.number+(r.restored?' · Gendannet fra '+r.restored:'')+'<small>'+when(r.created)+'</small></span><a target="_blank" rel="noopener" href="/?version='+r.number+'">Åbn ↗</a>'+(r.number===version?'<span class="badge green">Aktuel</span>':'<button data-restore="'+r.number+'">Gennemgå</button>')+'</div>').join('')||empty('Efter første udgivelse kan du gendanne tidligere versioner.'))+'</div>'+
+   '<div class="foot"><small>Destination · '+target+'</small><button class="primary" id="release" '+(blocked?'disabled':'')+'>'+action+'</button></div>';
+  $('#review').onclick=()=>releases();
+  $$('[data-restore]').forEach(btn=>btn.onclick=()=>{window.scrollTo(0,0);releases(+btn.dataset.restore)});
+  $('#release').onclick=()=>{
+    modal(action,'<p>'+changes.length+' ændringer sendes til '+target+'. '+(version?'Den nuværende version bevares i historikken.':'')+'</p>'+
+      '<form id="approve"><label>Skriv '+(live?'tougaardkommunikation.dk':'test')+' for at bekræfte<input name="confirm" required autocomplete="off"></label><p role="alert"></p><button class="primary">'+action+'</button></form>');
+    $('#approve').onsubmit=async ev=>{
+      ev.preventDefault();
+      const f=ev.target;
+      const btn=f.querySelector('button');
+      btn.disabled=true;
+      try{
+        const result=await request(path,'POST',{fingerprint,confirmation:f.elements.confirm.value.trim()});
+        dialog.close();
+        window.scrollTo(0,0);await releases();
+        notify('Version '+result.version+' gemt på '+target+'.');
+      }catch(err){f.querySelector('p').textContent=err.message;btn.disabled=false}
+    };
+  };
+ }catch(err){main.innerHTML=title('Udgiv til live',err.message)}
+}
 function render(){
  dirty=false;editing=null;model=null;
  route=location.hash||'#overblik';
@@ -447,7 +512,8 @@ function render(){
  $('#crumb').textContent=page==='layout'?'Rækkefølge':nav[page]||nav.overblik;
  $$('.active').forEach(el=>el.classList.remove('active'));
  $$('nav a').find(a=>a.hash==='#'+(page==='layout'?'ydelser':page))?.classList.add('active');
- if(page==='statistik')statistics();
+ if(page==='udgiv')releases();
+ else if(page==='statistik')statistics();
  else if(page==='arkiv')archive();
  else if(['home','prices','groups','layout'].includes(page))edit(docs[page]);
  else if(page==='blog'||page==='ydelser'){

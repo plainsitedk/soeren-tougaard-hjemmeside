@@ -10,8 +10,8 @@ function metadata(page) {
   }] };
 }
 
-export async function servicePage(env,slug=''){
-  const data=await published(env);
+export async function servicePage(env,request,slug=''){
+  const data=await published(env,request);
   const {all,groups}=catalog(data);
   const routes=Object.create(null);
   const blog=posts(data);

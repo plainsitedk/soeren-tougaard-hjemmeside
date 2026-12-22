@@ -1,7 +1,7 @@
 import {published,posts as blog,catalog} from './_content.js';
 
-export async function onRequestGet({env}) {
- const data=await published(env);
+export async function onRequestGet({env,request}) {
+ const data=await published(env,request);
  const services=catalog(data).all.filter(x=>!x.placeholder);
  const posts=blog(data);
 const STATIC_URLS = [

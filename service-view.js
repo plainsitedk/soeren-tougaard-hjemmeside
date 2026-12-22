@@ -173,8 +173,8 @@
   window.addEventListener('touchstart',release,{passive:true});
   window.addEventListener('keydown',release);
   function visit(slug) {
-    const path = '/ydelser/' + slug;
-    if (location.pathname + location.hash !== path) history.pushState(null,'',path);
+    const path = '/ydelser/' + slug + location.search;
+    if (location.pathname + location.search + location.hash !== path) history.pushState(null,'',path);
     show(slug);
     jump(slug, true);
     fetch('/api/event', {
@@ -235,7 +235,7 @@
     if (!current) return;
     const slug = current.dataset.slug;
     if (slug === active && !location.hash) return;
-    history.replaceState(null,'','/ydelser/'+slug);
+    history.replaceState(null,'','/ydelser/'+slug+location.search);
     const before = current.getBoundingClientRect().top;
     show(slug);
     const delta = current.getBoundingClientRect().top - before;

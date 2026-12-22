@@ -160,3 +160,14 @@ main>.panel label[for]{font-size:15px}
  .toggle-row .badge{margin-top:5px}
  .toggle-row small{overflow-wrap:anywhere}
 }
+nav a[href="#udgiv"]{margin:16px 0;color:var(--blue);border:1px solid var(--line)}
+.change{border-top:1px solid var(--line);padding:16px 0;overflow-wrap:anywhere}
+.change summary{display:flex;align-items:center;gap:12px}
+.change summary:before{content:'+';font-size:20px}
+.change[open] summary:before{content:'−'}
+.change .badge{margin-left:auto}
+.change h3,#approve,.warning{margin:20px 0 8px}
+.change p{white-space:pre-wrap}
+.change .pair>div{padding:14px;background:var(--paper);border-radius:8px;min-width:0}
+.warning{background:#fff5dd;padding:12px;border-radius:8px}
+.warning summary{color:#775210}

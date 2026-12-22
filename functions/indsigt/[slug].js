@@ -29,8 +29,8 @@ function notFound() {
   return new Response(html, { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }
 
-export async function onRequestGet({ env, params }) {
-  const data=await published(env);
+export async function onRequestGet({ env, params,request }) {
+  const data=await published(env,request);
   const posts=articles(data);
   const post = posts.find((p) => p.slug === params.slug);
   if (!post) return notFound();

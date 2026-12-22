@@ -12,7 +12,19 @@ export function clean(html) {
   return match ? '<a href="'+esc(match[1].replaceAll('&amp;','&'))+'">' : '';
  });
 }
-export async function published(env) {
+export async function published(env,request) {
+ if(env.PUBLIC_RELEASES){
+  const row=await env.PUBLIC_RELEASES.prepare('SELECT snapshot FROM releases ORDER BY number DESC LIMIT 1').first();
+  if(!row)throw Error('Mangler udgivelse');
+  return JSON.parse(row.snapshot);
+ }
+ if(request && new URL(request.url).searchParams.has('version')){
+  const version=Number(new URL(request.url).searchParams.get('version'));
+  if(version>0&&Number.isSafeInteger(version)&&await authed(request,env)){
+   const row=await (env.LIVE_RELEASES||env.CMS_DB).prepare('SELECT snapshot FROM releases WHERE number=?').bind(version).first();
+   if(row)return JSON.parse(row.snapshot);
+  }
+ }
  const data={...defaults};
  const {results}=await env.CMS_DB.prepare('SELECT id,live FROM content').all();
  for(const r of results) {

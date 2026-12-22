@@ -5,5 +5,5 @@ export function onRequest({params, request,env}) {
     url.pathname = url.pathname.slice(0, -1);
     return Response.redirect(url, 308);
   }
-  return servicePage(env,params.slug);
+  return servicePage(env,request,params.slug);
 }

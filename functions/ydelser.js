@@ -5,5 +5,5 @@ export function onRequest({request,env}) {
     url.pathname = '/ydelser';
     return Response.redirect(url, 308);
   }
-  return servicePage(env);
+  return servicePage(env,request);
 }
