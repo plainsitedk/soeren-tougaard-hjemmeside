@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Redaktion · Tougaard Kommunikation</title>
+<link rel="stylesheet" href="/admin.css">
+<script defer src="/admin.js"></script>
+</head>
+<body>
+<template id="logo"><svg width="35" height="32" viewBox="0 0 36 30" fill="currentColor" aria-hidden="true"><path d="M1 1h15v12Q16 25 2 29v-5q7-3 7-9H1zM20 1h15v12Q35 25 21 29v-5q7-3 7-9h-8z"/></svg><span>Tougaard<br>Kommunikation</span></template>
+<section id="gate">
+<form id="login">
+<div class="brand"></div>
+<h1>Log ind</h1>
+<p>Redigér testversionen af hjemmesiden.</p>
+<label>Adgangskode<input type="password" name="password" autocomplete="current-password" required></label>
+<button class="primary">Log ind →</button>
+<p role="alert"></p>
+</form>
+</section>
+<div id="app" hidden>
+<aside>
+<a href="#overblik" class="brand"></a>
+<nav aria-label="Administration"></nav>
+<div class="account"><img src="/images/portraet.webp" alt=""><b>Søren Tougaard</b><button id="logout" title="Log ud" aria-label="Log ud"></button></div>
+</aside>
+<div id="workspace">
+<header><button id="menu" aria-label="Menu" aria-expanded="false">☰</button><span id="crumb"></span><span class="stage">Testmiljø</span><a target="_blank" rel="noopener" href="/">Se hjemmeside ↗</a></header>
+<main></main>
+</div></div>
+<dialog><div class="top"><b id="dialogtitle"></b><button id="close" aria-label="Luk">✕</button></div><div id="modal"></div></dialog>
+<div id="notice" role="status" hidden></div>
+</body></html>

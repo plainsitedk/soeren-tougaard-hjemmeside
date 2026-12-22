@@ -341,3 +341,6 @@ main .post-more{border-color:currentColor}
  .picker-list button[aria-current]{font-weight:650}
  .picker-list button[aria-current]:after{content:'';width:7px;height:7px;flex:none;border-radius:50%;background:currentColor;margin-right:5px}
 }
+.related-post{display:inline-block;color:var(--ink);font-weight:600;margin-top:24px;text-decoration:underline;text-underline-offset:4px}
+.post-item img{max-height:360px;object-fit:cover;margin-bottom:24px}
+.ydelse-body a:not(.action){text-decoration:underline;color:var(--ink)}

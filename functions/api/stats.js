@@ -1,27 +1,10 @@
-async function sha256Hex(str) {
-  const enc = new TextEncoder().encode(str);
-  const buf = await crypto.subtle.digest('SHA-256', enc);
-  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-export async function onRequestGet(context) {
-  const { request, env } = context;
-
-  const cookie = request.headers.get('Cookie') || '';
-  const match = cookie.match(/stats_session=([a-f0-9]{64})/);
-  const expected = env.STAGING_PASSWORD ? await sha256Hex(env.STAGING_PASSWORD) : null;
-
-  if (!match || !expected || match[1] !== expected) {
-    return new Response(JSON.stringify({ ok: false, error: 'unauthorized' }), {
-      status: 401,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  }
-
+import {authed,catalog,published} from '../_content.js';
+export async function onRequestGet({request,env}){
+  if(!await authed(request,env))return Response.json({}, {status:401});
   const REF_BUCKETS = ['direct', 'google', 'bing', 'duckduckgo', 'facebook', 'instagram', 'linkedin', 'twitter', 'other'];
   const HOUR_BUCKETS = ['morgen', 'eftermiddag', 'aften', 'nat'];
-  const YDELSE_SLUGS = ['kernefortaelling', 'kommunikationsstrategi', 'ledelse-krisestyring', 'digitalt-indhold', 'maerkesager', 'pressearbejde', 'hyr-kommunikator', 'indholdstjek'];
-
+  const YDELSE_SLUGS = catalog(await published(env)).all.map(x=>x.slug);
+  const blogViews=await env.TOUGAARD_STAGE.get('views:indsigt');
   const [total, indexViews, ydelserViews, refCounts, deviceCounts, hourCounts, contactSubmits, ydelseCounts] = await Promise.all([
     env.TOUGAARD_STAGE.get('views:total'),
     env.TOUGAARD_STAGE.get('views:index'),
@@ -45,6 +28,7 @@ export async function onRequestGet(context) {
   return new Response(
     JSON.stringify({
       ok: true,
+      blog:Number(blogViews||0),
       total: parseInt(total || '0', 10),
       index: parseInt(indexViews || '0', 10),
       ydelser: parseInt(ydelserViews || '0', 10),

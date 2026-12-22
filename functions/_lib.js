@@ -1,3 +1,4 @@
+import {published,posts,jsonScript} from './_content.js';
 // Shared helpers for the stats functions. Filename starts with "_" so
 // Cloudflare Pages does not treat this as a routable function itself.
 
@@ -39,11 +40,8 @@ export async function incrementKeys(env, keys) {
 }
 
 export async function getPosts(env) {
-  if (!env.TOUGAARD_STAGE) return [];
-  const raw = await env.TOUGAARD_STAGE.get('blog:posts');
-  return raw ? JSON.parse(raw) : [];
+ return posts(await published(env));
 }
-
 export function escapeHtml(s) {
   return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
@@ -73,7 +71,7 @@ export function renderPage({ title, description, canonical, bodyHtml, jsonLd, ex
 <meta property="og:locale" content="da_DK" />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23163CC4'/%3E%3Ccircle cx='72' cy='68' r='9' fill='%23F7F8F2'/%3E%3Ctext x='30' y='68' font-family='Georgia,serif' font-size='58' fill='%23F7F8F2'%3ET%3C/text%3E%3C/svg%3E" />
-${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ''}
+${jsonLd ? `<script type="application/ld+json">${jsonScript(jsonLd)}</script>` : ''}
 ${extraHead}
 <link rel="preload" href="/dm.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">

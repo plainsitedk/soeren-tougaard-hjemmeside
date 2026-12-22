@@ -2,17 +2,7 @@
 // Same GDPR-light rules as /api/track: no IP, no cookies, aggregate counters only.
 import { isBot, incrementKeys } from '../_lib.js';
 
-const YDELSE_SLUGS = new Set([
-  'kernefortaelling',
-  'kommunikationsstrategi',
-  'ledelse-krisestyring',
-  'digitalt-indhold',
-  'maerkesager',
-  'pressearbejde',
-  'hyr-kommunikator',
-  'indholdstjek',
-]);
-
+import {published} from '../_content.js';
 export async function onRequestPost(context) {
   const { request, env } = context;
 
@@ -31,7 +21,7 @@ export async function onRequestPost(context) {
   const keys = [];
   if (body && body.type === 'contact_submit') {
     keys.push('events:contact_submit');
-  } else if (body && body.type === 'ydelse_click' && YDELSE_SLUGS.has(body.slug)) {
+  } else if (body && body.type === 'ydelse_click' && (await published(env))['service/'+body.slug]) {
     keys.push(`events:ydelse:${body.slug}`);
   }
 

@@ -1,4 +1,5 @@
-import { getPosts, escapeHtml, formatDateDa, renderPage } from '../_lib.js';
+import {published, posts as articles} from '../_content.js';
+import { escapeHtml, formatDateDa, renderPage } from '../_lib.js';
 
 const postCss = `<style>
   .post-back{ font-size:13px; color:var(--muted); display:inline-flex; align-items:center; gap:6px; margin-bottom:32px; border-bottom:1px solid var(--line); }
@@ -29,23 +30,27 @@ function notFound() {
 }
 
 export async function onRequestGet({ env, params }) {
-  const posts = await getPosts(env);
+  const data=await published(env);
+  const posts=articles(data);
   const post = posts.find((p) => p.slug === params.slug);
   if (!post) return notFound();
 
   const canonical = `https://tougaardkommunikation.dk/indsigt/${post.slug}`;
 
+  const related=data["service/"+post.related];
   const bodyHtml = `
     <a class="action post-back" href="/indsigt">← Alle indlæg</a>
-    <div class="post-single-date mono">${formatDateDa(post.createdAt)}</div>
+    <div class="post-single-date mono">Søren Tougaard · ${formatDateDa(post.createdAt)} · ${Math.max(1,Math.ceil(post.content.split(/\s+/).length/220))} min.</div>
     <h1 class="post-single-title">${escapeHtml(post.title)}</h1>
-    <div class="prose">${post.content}</div>`;
+    ${post.image?`<img src="${post.image}" alt="${escapeHtml(post.alt)}">`:''}
+    <div class="prose">${post.content}</div>
+    ${related&&!related.placeholder?`<a class="related-post" href="/ydelser/${post.related}">${escapeHtml(related.title)} ↗</a>`:''}`;
 
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
-    headline: post.title,
-    description: post.excerpt,
+    headline: post.title, image:post.image?('https://tougaardkommunikation.dk'+post.image):undefined,
+    description: post.description||post.excerpt,
     datePublished: post.createdAt,
     dateModified: post.updatedAt,
     url: canonical,
@@ -54,8 +59,8 @@ export async function onRequestGet({ env, params }) {
   };
 
   const html = renderPage({
-    title: `${post.title} – Tougaard Kommunikation`,
-    description: post.excerpt,
+    title: `${post.seo||post.title} – Tougaard Kommunikation`,
+    description: post.description||post.excerpt,
     canonical,
     bodyHtml,
     jsonLd,

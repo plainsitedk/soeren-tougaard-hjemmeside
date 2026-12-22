@@ -1,7 +1,9 @@
-import { getPosts } from './_lib.js';
+import {published,posts as blog,catalog} from './_content.js';
 
-import { services } from './_services.js';
-
+export async function onRequestGet({env}) {
+ const data=await published(env);
+ const services=catalog(data).all.filter(x=>!x.placeholder);
+ const posts=blog(data);
 const STATIC_URLS = [
   ...services.map(({ slug }) => ({
     loc: 'https://tougaardkommunikation.dk/ydelser/' + slug,
@@ -11,8 +13,6 @@ const STATIC_URLS = [
   { loc: 'https://tougaardkommunikation.dk/ydelser', changefreq: 'monthly', priority: '0.8' },
 ];
 
-export async function onRequestGet({ env }) {
-  const posts = await getPosts(env);
   const postUrls = posts.map((p) => ({
     loc: `https://tougaardkommunikation.dk/indsigt/${p.slug}`,
     lastmod: (p.updatedAt || p.createdAt).slice(0, 10),

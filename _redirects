@@ -1,1 +1,6 @@
 /ydelser.html /ydelser 301
+
+/stats /admin#statistik 302
+/stats.html /admin#statistik 302
+/blog-admin /admin#blog 302
+/blog-admin.html /admin#blog 302

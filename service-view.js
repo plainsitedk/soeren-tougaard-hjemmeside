@@ -84,6 +84,7 @@
   document.addEventListener('pointerdown',e=>{if (!e.target.closest('.picker')) closePicker()});
   window.addEventListener('resize',()=>closePicker());
   const links = [...nav.querySelectorAll('[data-slug]')];
+  if(!links.length)return;
   const first = links[0].dataset.slug;
   const prices = document.getElementById('priser');
   const mobile = matchMedia('(max-width:799px)');

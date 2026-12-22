@@ -1,0 +1,40 @@
+import {defaults} from './_defaults.js';
+export function esc(s=''){
+ return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+}
+export const jsonScript = data=>JSON.stringify(data).replaceAll('<','\\u003c');
+export function clean(html) {
+ // Rebuild only editor-supported tags. No style, event or arbitrary attributes.
+ return html.replace(/<[^>]*>|</g, token=>{
+  if (/^<\/?(p|div|h2|h3|b|i|u|em|strong|blockquote|ul|ol|li|br)>$/i.test(token)||token==='</a>') return token;
+  if (/^<br\s*\/>$/.test(token)) return '<br>';
+  const match=token.match(/^<a href="((?:https?:\/\/|mailto:|\/(?!\/))[^"<>\s\\]+)">$/);
+  return match ? '<a href="'+esc(match[1].replaceAll('&amp;','&'))+'">' : '';
+ });
+}
+export async function published(env) {
+ const data={...defaults};
+ const {results}=await env.CMS_DB.prepare('SELECT id,live FROM content').all();
+ for(const r of results) {
+  if(r.live) data[r.id]=r.id==='home'?{...defaults.home,...JSON.parse(r.live)}:JSON.parse(r.live);
+  else delete data[r.id];
+ }
+ return data;
+}
+export function catalog(data) {
+ const all=Object.entries(data).filter(([id])=>id.startsWith('service/')).map(([id,item])=>({...item,slug:id.slice(8)})).sort((a,b)=>a.order-b.order||a.title.localeCompare(b.title,'da'));
+ const groups=data.groups.names.map((name,i)=>[name,all.filter(x=>x.group===i).map(x=>x.slug)]).filter(g=>g[1].length);
+ return {all,groups};
+}
+export function posts(data){
+ return Object.entries(data).filter(([id,x])=>id.startsWith('post/')&&Date.parse(x.createdAt)<=Date.now())
+ .map(([id,x])=>({...x,slug:id.slice(5)})).sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt));
+}
+export function sessionKey(request){
+ return request.headers.get('Cookie')?.match(/(?:^|;\s*)cms_session=([a-f0-9-]{36})(?:;|$)/)?.[1];
+}
+export async function authed(request,env){
+ const key=sessionKey(request);
+ return !!key&&!!await env.CMS_DB.prepare('SELECT 1 FROM sessions WHERE key=? AND expires>?').bind(key,Date.now()).first();
+}
+export const response=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store'}});

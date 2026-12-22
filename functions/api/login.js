@@ -1,34 +1,21 @@
-async function sha256Hex(str) {
-  const enc = new TextEncoder().encode(str);
-  const buf = await crypto.subtle.digest('SHA-256', enc);
-  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-export async function onRequestPost(context) {
-  const { request, env } = context;
-
-  let body;
-  try {
-    body = await request.json();
-  } catch (e) {
-    body = {};
-  }
-
-  if (!env.STAGING_PASSWORD || !body.password || body.password !== env.STAGING_PASSWORD) {
-    return new Response(JSON.stringify({ ok: false }), {
-      status: 401,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  }
-
-  // Session token is derived purely from the server-side secret (not sent by the client),
-  // so it can be recomputed and verified by /api/stats without any separate session store.
-  const token = await sha256Hex(env.STAGING_PASSWORD);
-  const headers = new Headers({ 'Content-Type': 'application/json' });
-  headers.append(
-    'Set-Cookie',
-    `stats_session=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=2592000`
-  );
-
-  return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
+import {response,sessionKey} from '../_content.js';
+const cookie=(key,seconds)=>({'Set-Cookie':'cms_session='+key+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age='+seconds,'Cache-Control':'no-store'});
+export async function onRequest({request,env}) {
+ if(request.headers.get('Origin')!==new URL(request.url).origin)return response({},403);
+ const db=env.CMS_DB, now=Date.now();
+ if(request.method==='DELETE'){
+  await db.prepare('DELETE FROM sessions WHERE key=?').bind(sessionKey(request)||'').run();
+  return Response.json({ok:true},{headers:cookie('',0)});
+ }
+ if(request.method!=='POST')return response({},405);
+ const ip=request.headers.get('CF-Connecting-IP')||'local';
+ const key=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ip+Math.floor(now/600000))))).join('.');
+ await db.batch([db.prepare('DELETE FROM attempts WHERE expires<?').bind(now),db.prepare('DELETE FROM sessions WHERE expires<?').bind(now)]);
+ const count=await db.prepare('INSERT INTO attempts VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET total=total+1 RETURNING total').bind(key,now+600000).first();
+ if(count.total>10)return response({error:'For mange forsøg. Vent 10 minutter.'},429);
+ const body=await request.json().catch(()=>null);
+ if(!env.STAGING_PASSWORD||body?.password!==env.STAGING_PASSWORD)return response({error:'Forkert adgangskode.'},401);
+ const token=crypto.randomUUID();
+ await db.batch([db.prepare('DELETE FROM attempts WHERE key=?').bind(key),db.prepare('INSERT INTO sessions VALUES (?,?)').bind(token,now+43200000)]);
+ return Response.json({ok:true},{headers:cookie(token,43200)});
 }

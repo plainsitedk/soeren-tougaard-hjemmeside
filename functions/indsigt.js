@@ -1,7 +1,9 @@
-import { getPosts, escapeHtml, formatDateDa, renderPage } from './_lib.js';
+import {published, posts as blog} from './_content.js';
+import { escapeHtml, formatDateDa, renderPage } from './_lib.js';
 
 export async function onRequestGet({ env }) {
-  const posts = (await getPosts(env)).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  const data=await published(env);
+  const posts=blog(data);
 
   const listCss = `<style>
   .indsigt-head{ margin-bottom:56px; }
@@ -21,7 +23,8 @@ export async function onRequestGet({ env }) {
   const listHtml = posts.length
     ? posts.map((p) => `
       <a class="post-item" href="/indsigt/${escapeHtml(p.slug)}">
-        <div class="post-date mono">${formatDateDa(p.createdAt)}</div>
+        ${p.image?`<img src="${p.image}" alt="${escapeHtml(p.alt)}" loading="lazy">`:''}
+        <div class="post-date mono">${escapeHtml(data.groups.names[p.group])} · ${formatDateDa(p.createdAt)}</div>
         <h2 class="post-title">${escapeHtml(p.title)}</h2>
         <p class="post-excerpt">${escapeHtml(p.excerpt)}</p>
         <span class="action post-more">Læs mere →</span>
