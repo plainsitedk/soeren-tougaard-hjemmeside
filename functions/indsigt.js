@@ -49,6 +49,7 @@ export async function onRequestGet({ env,request }) {
     '@type': ['CollectionPage', 'Blog'],
     '@id': 'https://tougaardkommunikation.dk/indsigt#blog',
     inLanguage: 'da-DK',
+    isPartOf: { '@id': 'https://tougaardkommunikation.dk/#website' },
     blogPost: posts.map(post => ({
       '@type': 'BlogPosting',
       '@id': 'https://tougaardkommunikation.dk/indsigt/' + post.slug + '#article',

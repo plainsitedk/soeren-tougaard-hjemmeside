@@ -23,7 +23,7 @@ function notFound() {
   const html = renderPage({
     title: 'Indlæg ikke fundet – Tougaard Kommunikation',
     description: 'Dette indlæg findes ikke eller er blevet fjernet.',
-    canonical: 'https://tougaardkommunikation.dk/indsigt',
+    canonical: null,
     bodyHtml: `<h1>Indlæg ikke fundet</h1><p style="margin-top:14px;"><a class="action" href="/indsigt">← Tilbage til indsigt</a></p>`,
   });
   return new Response(html, { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
@@ -57,10 +57,21 @@ export async function onRequestGet({ env, params,request }) {
     headline: post.title, image:post.image?('https://tougaardkommunikation.dk'+post.image):undefined,
     description: post.description||post.excerpt,
     datePublished: post.createdAt,
-    dateModified: post.updatedAt,
+    dateModified: post.updatedAt > post.createdAt ? post.updatedAt : post.createdAt,
     url: canonical,
     '@id': canonical + '#article',
-    mainEntityOfPage: canonical,
+    mainEntityOfPage: {
+      '@type': 'WebPage', '@id': canonical,
+      breadcrumb: {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Forside', item: 'https://tougaardkommunikation.dk/' },
+          { '@type': 'ListItem', position: 2, name: 'Indsigt', item: 'https://tougaardkommunikation.dk/indsigt' },
+          { '@type': 'ListItem', position: 3, name: post.title, item: canonical }
+        ]
+      }
+    },
+    ...(related && !related.placeholder ? { about: { '@id': 'https://tougaardkommunikation.dk/ydelser/' + post.related + '#service' } } : {}),
     inLanguage: 'da-DK',
     isPartOf: { '@id': 'https://tougaardkommunikation.dk/indsigt#blog' },
     author: { '@type': 'Person', '@id': 'https://tougaardkommunikation.dk/#soeren-tougaard', name: 'Søren Tougaard' },
@@ -73,6 +84,7 @@ export async function onRequestGet({ env, params,request }) {
     canonical,
     bodyHtml,
     jsonLd,
+    imageAlt: post.alt,
     extraHead: postCss,
   });
 

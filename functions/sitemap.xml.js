@@ -15,7 +15,7 @@ const STATIC_URLS = [
 
   const postUrls = posts.map((p) => ({
     loc: `https://tougaardkommunikation.dk/indsigt/${p.slug}`,
-    lastmod: (p.updatedAt || p.createdAt).slice(0, 10),
+    lastmod: (p.updatedAt > p.createdAt ? p.updatedAt : p.createdAt).slice(0, 10),
     changefreq: 'monthly',
     priority: '0.6',
   }));

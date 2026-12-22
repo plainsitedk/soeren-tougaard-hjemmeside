@@ -14,7 +14,7 @@ function homepage(response,data){
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "ProfessionalService",
+      "@type": "Organization",
       "name": "Tougaard Kommunikation",
       "description": "Kommunikationsrådgivning for B2B-virksomheder der vil vokse. Kernefortælling, strategi, presse og indhold.",
       "url": "https://tougaardkommunikation.dk/",
@@ -59,6 +59,12 @@ function homepage(response,data){
   ]
 };
  Object.assign(schema['@graph'][0],{email:h.email,telephone:h.phone.replaceAll(' ',''),description:h.description});
+ schema['@graph'].push({
+   '@type':'WebPage', '@id':'https://tougaardkommunikation.dk/#webpage',
+   url:'https://tougaardkommunikation.dk/', name:h.seo, description:h.description,
+   inLanguage:'da-DK', isPartOf:{'@id':schema['@graph'][2]['@id']},
+   about:[{'@id':schema['@graph'][0]['@id']},{'@id':schema['@graph'][1]['@id']}]
+ });
  html('script[type="application/ld+json"]',jsonScript(schema));
  html('title',esc(h.seo));
  html('.hero .btn',esc(h.heroButton));

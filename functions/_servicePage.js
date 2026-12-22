@@ -62,6 +62,8 @@ export async function servicePage(env,request,slug=''){
 <meta property="og:image" content="https://tougaardkommunikation.dk/images/portraet.jpg" />
 <meta property="og:image:width" content="1600" />
 <meta property="og:image:height" content="1307" />
+<meta property="og:site_name" content="Tougaard Kommunikation" />
+<meta property="og:image:alt" content="Søren Tougaard, kommunikationskonsulent" />
 <meta property="og:locale" content="da_DK" />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23163CC4'/%3E%3Ccircle cx='72' cy='68' r='9' fill='%23F7F8F2'/%3E%3Ctext x='30' y='68' font-family='Georgia,serif' font-size='58' fill='%23F7F8F2'%3ET%3C/text%3E%3C/svg%3E" />
