@@ -344,3 +344,9 @@ main .post-more{border-color:currentColor}
 .related-post{display:inline-block;color:var(--ink);font-weight:600;margin-top:24px;text-decoration:underline;text-underline-offset:4px}
 .post-item img{max-height:360px;object-fit:cover;margin-bottom:24px}
 .ydelse-body a:not(.action){text-decoration:underline;color:var(--ink)}
+.om-mig-body a.context-link,.ydelse-body a.context-link{
+  color:inherit;
+  text-decoration:underline 1px solid rgba(22,60,196,.48);
+  text-underline-offset:.16em;
+}
+.om-mig-body a.context-link:is(:hover,:focus-visible),.ydelse-body a.context-link:is(:hover,:focus-visible){color:var(--ink);text-decoration-color:currentColor}

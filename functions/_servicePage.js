@@ -1,3 +1,4 @@
+import {contextLinks} from './_contextLinks.js';
 import {published, catalog, posts, esc, jsonScript} from './_content.js';
 
 const base = 'https://tougaardkommunikation.dk/ydelser';
@@ -23,7 +24,7 @@ export async function servicePage(env,request,slug=''){
     const related=blog.filter(p=>p.related===slug).slice(0,3).map(p=>`<p><a class="related-post" href="/indsigt/${p.slug}">${esc(p.title)} ↗</a></p>`).join('');
     routes[slug]={slug,url,title:(item.seo||title)+' – Tougaard Kommunikation',description,label,draft:!!placeholder,
       schema:placeholder?{}:metadata({slug,url,schema}),
-      panel:`<h1>${esc(title)}</h1><div class="ydelse-body">${placeholder?'<p>søren skriv din tekst her</p>':item.content}${related}</div>`};
+      panel:`<h1>${esc(title)}</h1><div class="ydelse-body">${placeholder?'<p>søren skriv din tekst her</p>':contextLinks(slug,item.content,data)}${related}</div>`};
   }
   const first=groups[0]?.[1][0];
   routes['']={url:base,slug:'',title:'Kommunikationsrådgivning og priser – Tougaard Kommunikation',

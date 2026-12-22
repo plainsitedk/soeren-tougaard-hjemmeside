@@ -1,3 +1,4 @@
+import {contextLinks} from './_contextLinks.js';
 import {published,catalog,esc,jsonScript} from './_content.js';
 
 function homepage(response,data){
@@ -87,7 +88,7 @@ function homepage(response,data){
    html(sel+' p',lines(h['text'+i]));
  }
  html('.om-mig-left h2',lines(h.aboutTitle));
- html('.om-mig-body',h.about.split(/\n\s*\n/).map(x=>'<p>'+lines(x)+'</p>').join(''));
+ html('.om-mig-body',contextLinks('home',h.about.split(/\n\s*\n/).map(x=>'<p>'+lines(x)+'</p>').join(''),data));
  html('.kunder-grid',h.clients.split('\n').filter(Boolean).map(x=>'<div>'+esc(x)+'</div>').join(''));
  html('.kontakt p',lines(h.contact));
  html('.kontakt-info',`<a href="mailto:${esc(h.email)}">${esc(h.email)}</a><br><a href="tel:${h.phone.replaceAll(' ','')}">${h.phone}</a>`);
