@@ -1,4 +1,4 @@
-import {defaults} from './_defaults.js';
+import {defaults,readContent} from './_defaults.js';
 export function esc(s=''){
  return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 }
@@ -28,7 +28,7 @@ export async function published(env,request) {
  const data={...defaults};
  const {results}=await env.CMS_DB.prepare('SELECT id,live FROM content').all();
  for(const r of results) {
-  if(r.live) data[r.id]=r.id==='home'?{...defaults.home,...JSON.parse(r.live)}:JSON.parse(r.live);
+  if(r.live) data[r.id]=r.id==='home'?{...defaults.home,...JSON.parse(r.live)}:readContent(r.id,r.live);
   else delete data[r.id];
  }
  for(const [id,item] of Object.entries(data)){

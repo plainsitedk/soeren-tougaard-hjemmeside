@@ -106,3 +106,14 @@ groups.forEach(([,keys],group)=>keys.forEach((slug,order)=>{
  };
 }));
 defaults.layout={groups:groups.map((_,i)=>i),items:groups.map(([,keys])=>keys.map(k=>'service/'+k))};
+
+// Older CMS records copied the original defaults. Preserve editorial changes.
+export function readContent(id, raw) {
+  const item = JSON.parse(raw);
+  if (id !== 'service/hyr-kommunikator' || !item) return item;
+  if (item.seo === 'Hyr en ekstern kommunikationskonsulent') item.seo = defaults[id].seo;
+  if (item.description === 'Har I brug for ekstra hænder i kommunikationsteamet? Hyr mig på uge- eller månedsbasis til en fast aftalt pris.') {
+    item.description = defaults[id].description;
+  }
+  return item;
+}

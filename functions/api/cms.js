@@ -1,6 +1,6 @@
-import {defaults} from '../_defaults.js';
+import {defaults,readContent} from '../_defaults.js';
 import {authed,response,clean} from '../_content.js';
-const parse=row=>({...row,live:JSON.parse(row.live),draft:JSON.parse(row.draft)});
+const parse=row=>({...row,live:readContent(row.id,row.live),draft:readContent(row.id,row.draft)});
 const valid=id=>/^(home|prices|groups|layout|(?:service|post)\/[a-z0-9][a-z0-9-]{0,79})$/.test(id);
 function text(t,max=200,required=true){
  if(typeof t!=='string'||t.length>max||(required&&!t.trim()))throw Error('Tjek felterne. Udfyld alle påkrævede felter og forkort eventuelt teksten.');
