@@ -56,13 +56,13 @@ export async function onRequestGet({ env,request }) {
       headline: post.title,
       url: 'https://tougaardkommunikation.dk/indsigt/' + post.slug
     })),
-    name: 'Indsigt – Tougaard Kommunikation',
+    name: 'Indsigt i B2B-kommunikation – Tougaard Kommunikation',
     url: 'https://tougaardkommunikation.dk/indsigt',
   };
 
   const html = renderPage({
-    title: 'Indsigt – Tougaard Kommunikation',
-    description: 'Viden, råd og perspektiver om kommunikation, ledelsesrådgivning, pressearbejde og indhold for B2B-virksomheder, skrevet af Søren Tougaard.',
+    title: 'Indsigt i B2B-kommunikation – Tougaard Kommunikation',
+    description: 'Læs Søren Tougaards råd om B2B-kommunikation. Få indblik i, hvordan I vælger budskaber, finder pressehistorier og skriver til jeres kunder.',
     canonical: 'https://tougaardkommunikation.dk/indsigt',
     bodyHtml,
     jsonLd,

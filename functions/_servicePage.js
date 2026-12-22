@@ -27,7 +27,7 @@ export async function servicePage(env,request,slug=''){
   }
   const first=groups[0]?.[1][0];
   routes['']={url:base,slug:'',title:'Kommunikationsrådgivning og priser – Tougaard Kommunikation',
-    description:'Alle ydelser og priser hos Tougaard Kommunikation: kernefortælling, strategi, ledelsesrådgivning, digitalt indhold, mærkesager, presse og mere.',
+    description:'Se priser på kommunikationsrådgivning. Få overblik over, hvad jeg kan hjælpe jer med, fra en enkelt pressemeddelelse til en fast aftale.',
     schema:metadata({schema:{'@type':'ItemList',itemListElement:all.filter(x=>!x.placeholder).map((x,i)=>({'@type':'ListItem',position:i+1,name:x.title,url:base+'/'+x.slug}))}}),
     panel:first?routes[first].panel.replace('<h1>','<h2>').replace('</h1>','</h2>'):''};
   if(!Object.hasOwn(routes,slug))return new Response('Ydelsen blev ikke fundet',{status:404});

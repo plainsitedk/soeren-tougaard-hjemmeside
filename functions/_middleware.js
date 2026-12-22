@@ -16,7 +16,7 @@ function homepage(response,data){
     {
       "@type": "Organization",
       "name": "Tougaard Kommunikation",
-      "description": "Søren Tougaard er kommunikationskonsulent med base i Aarhus. Han hjælper B2B-virksomheder med kernefortælling, strategi, pressearbejde og indhold.",
+      "description": "Søren Tougaard er kommunikationskonsulent i Aarhus med speciale i B2B-kommunikation. Få hjælp til strategi, pressearbejde og kernefortælling.",
       "url": "https://tougaardkommunikation.dk/",
       "telephone": "+4520781790",
       "email": "soren@tougaardkommunikation.dk",
