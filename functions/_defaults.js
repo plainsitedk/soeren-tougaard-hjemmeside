@@ -37,7 +37,7 @@ export const home={
   "title": "Tougaard Kommunikation\n— når din virksomhed vil vokse",
   "lead": "De bedste vækstbetingelser starter med klar kommunikation. Jeg hjælper små og mellemstore B2B-virksomheder med at styrke tillid, relationer og synligheden til kunder, samarbejdspartnere og omverden, så de kan vokse.",
   "seo": "Tougaard Kommunikation – Søren Tougaard, kommunikationskonsulent",
-  "description": "Kommunikationsrådgivning for B2B-virksomheder der vil vokse. Kernefortælling, strategi, presse og indhold. Skrevet af Søren Tougaard, erhvervsjournalist og kommunikationskonsulent.",
+  "description": "Søren Tougaard er kommunikationskonsulent med base i Aarhus. Han hjælper B2B-virksomheder med kernefortælling, strategi, pressearbejde og indhold.",
   "aboutTitle": "Erfaren kommunikatør, erhvervsjournalist og projektleder",
   "contact": "Er du på jagt efter en erfaren kommunikatør, der kan styrke din forretning med kompetent rådgivning og løsninger på jeres kommunikationsudfordringer?\nDu er altid velkommen til at hive fat i mig. Den indledende dialog er naturligvis altid gratis. Ring, skriv eller lad os mødes over en kop kaffe for at drøfte de nærmere muligheder i et samarbejde.",
   "email": "soren@tougaardkommunikation.dk",
